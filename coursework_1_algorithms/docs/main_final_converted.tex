@@ -1,0 +1,1484 @@
+% !TEX program = xelatex
+\documentclass{timcw}
+
+% ================= Данные титульного листа =================
+\cwtopic{Разработка алгоритма и программы для предобработки и лингвистического анализа текстовых данных на Python}
+\cwcourse{2}
+\cwgroup{ДЭ-18-25}
+\cwstudent{Ковыров Денис Владимирович}
+\cwcityyear{Москва 2026}
+\cwdirection{09.03.03 Информационные системы и технологии}
+\cwprofile{Большие данные и машинное обучение}
+
+% ================= Пакеты, нужные для содержимого =================
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc}
+\usepackage{etoolbox}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{}
+\urlstyle{same}
+\hypersetup{hidelinks, pdfcreator={LaTeX via pandoc}}
+\setlength{\emergencystretch}{3em}
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\begin{document}
+
+% ================= ТИТУЛЬНЫЙ ЛИСТ =================
+\cwtitle
+
+% ================= ОГЛАВЛЕНИЕ =================
+\renewcommand{\contentsname}{Содержание}
+\setcounter{tocdepth}{2}
+\tableofcontents
+\newpage
+
+\section*{Введение}\label{ux432ux432ux435ux434ux435ux43dux438ux435}
+\addcontentsline{toc}{section}{Введение}
+
+В современном мире объём неструктурированного текста растёт с каждым
+днём. В интернет публикуются тысячи новостных статей, сотни научных
+работ и других типов теста. В таком гигантском массиве данных содержится
+огромный потенциал для различных индустрий, но возникает проблема.
+``Сырой'' текст непригоден для автоматизированного анализа и требует
+качественной очистки.
+
+Именно здесь и возникает главная проблема. Для того, чтобы применить
+методы машинного обучения к тексту он должен быть нормализован, а для
+этого нужно создать надёжный и эффективный метод обработки естественного
+языка (Natural Language Processing или NLP). Ошибки на этом этапе могут
+свести на нет даже самые совершенные аналитические модели.
+
+Целью этой курсовой работы является разработать программу для очистки и
+лингвистического анализа текста. Я не претендую на создание уникальных
+или более эффективных методов анализа текста и лишь стремлюсь понять,
+как именно работают данные алгоритмы.
+
+Для достижения этой цели были поставлены задачи.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Изучить существующие алгоритмы
+\item
+  Реализовать очистку данных от знаков пунктуации и стоп слов
+\item
+  Реализовать поиск словосочетаний (через N-грамм)
+\item
+  Протестировать алгоритм и понять сложность
+\end{enumerate}
+
+Объектом моего исследования выступают текстовые данные различных
+форматов. Предметом же являются алгоритмы их предобработки и анализа.
+
+\section{Теоретические основы алгоритмизации и обработки
+текста}\label{ux442ux435ux43eux440ux435ux442ux438ux447ux435ux441ux43aux438ux435-ux43eux441ux43dux43eux432ux44b-ux430ux43bux433ux43eux440ux438ux442ux43cux438ux437ux430ux446ux438ux438-ux438-ux43eux431ux440ux430ux431ux43eux442ux43aux438-ux442ux435ux43aux441ux442ux430}
+
+\subsection{Понятие алгоритма и его
+свойства}\label{ux43fux43eux43dux44fux442ux438ux435-ux430ux43bux433ux43eux440ux438ux442ux43cux430-ux438-ux435ux433ux43e-ux441ux432ux43eux439ux441ux442ux432ux430}
+
+\phantomsection\label{_Toc30335}{}В основе любой программы лежит
+алгоритм. Согласно классическому определению, алгоритм - это конечный
+набор правил, который определяет последовательность операций для решения
+конкретной задачи.
+
+Для того, чтобы считаться корректным алгоритм должен обладать следующими
+свойствами.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Дискретность -- алгоритм должен быть разбит на конкретные шаги и
+  следующий шаг начинается только после конца предыдущего
+\item
+  Определённость -- при одних и тех же вводных алгоритм приводит к
+  одному и тому же результату
+\item
+  Конечность -- алгоритм должен завершать за определённое количество
+  шагов
+\item
+  Массовость -- алгоритм должен быть применим к классу однотипных задач,
+  а не только к определённому случаю
+\end{enumerate}
+
+В данной курсовой работе алгоритмы применяются для обработки текстовых
+данных
+
+Текстовый анализ -- это разбор и интерпретация письменной или устной
+речи для извлечения смысла, ключевых тем, закономерностей и скрытых
+связей. В нашем же случае, только для текста.
+
+\subsection{Текст как объект
+обработки}\label{ux442ux435ux43aux441ux442-ux43aux430ux43a-ux43eux431ux44aux435ux43aux442-ux43eux431ux440ux430ux431ux43eux442ux43aux438}
+
+Текст можно представить как упорядоченную последовательность символов. В
+ней могут присутствовать буквы разных алфавитов, цифры, пробелы, знаки
+пунктуации, управляющие символы и разметка. В Python текст представлен
+строковым типом данных(str).
+
+В проекте чтение файла выполняется в кодировке UTF-8. Это позволяет
+корректно обрабатывать русские и английские символы при условии, что
+исходный файл действительно сохранён в указанной кодировке. Если файл
+имеет другую кодировку, чтение может завершиться исключением
+декодирования.
+
+Текстовые данные могут быть пустыми, содержать только пробелы или
+включать только HTML-теги. Такие случаи следует учитывать при
+проектировании тестов. Если же ответ был пустой, это не всегда ошибка,
+просто весь текст мог состоять из стоп слов, которые были убраны
+программой.
+
+\subsection{Структуры данных
+Python}\label{ux441ux442ux440ux443ux43aux442ux443ux440ux44b-ux434ux430ux43dux43dux44bux445-python}
+
+\begin{quote}
+В программе применяются списки, множества, словари и кортежи.
+\end{quote}
+
+Список (list) -- упорядоченная изменяемая последовательность. Список
+используется для хранения токенов. Сохранение порядка важно для
+построения N-грамм, поскольку N-грамма отражает последовательность
+соседних слов. Доступ к элементу по индексу выполняется за \emph{O}(1),
+а просмотр всех элементов -- за \emph{O}(\emph{m}).
+
+Множество (set) хранит уникальные элементы и применяется для стоп слов и
+словарей маркеров. Проверка принадлежности в среднем имеет сложность
+\emph{O}(1), что эффективнее последовательного поиска по списку.
+
+Словарь (dict) хранит пары «ключ -- значение». В модуле collections
+имеется класс Counter, предназначенный для подсчёта количества
+повторений элементов. В проекте он используется в функции
+count\_frequencies().
+
+Кортеж (tuple) -- неизменяемая последовательность. В модуле аналитики
+кортеж используется для представления N-граммы. Благодаря неизменяемости
+кортеж может выступать ключом словаря.
+
+\begin{quote}
+Таблица 1: Структуры данных, используемые в проекте
+\end{quote}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2402}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3799}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3800}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Структура
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Назначение
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Причина выбора
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Список & Хранение токенов & Сохраняет порядок
+
+слов \\
+Множество & Стоп-слова и маркеры стилей & Быстрая проверка
+принадлежности в
+
+среднем \\
+Counter & Подсчёт частот & Удобное накопление количества повторений \\
+Кортеж & Представление Nграммы & Неизменяемая по
+
+следовательность, пригодная для ключа \\
+\end{longtable}
+
+\subsection{Оценка вычислительной
+сложности}\label{ux43eux446ux435ux43dux43aux430-ux432ux44bux447ux438ux441ux43bux438ux442ux435ux43bux44cux43dux43eux439-ux441ux43bux43eux436ux43dux43eux441ux442ux438}
+
+Для оценки эффективности алгоритмов применяется асимптотическая нотация
+\emph{O}. Она описывает порядок роста вычислительных затрат при
+увеличении размера входных данных и не учитывает постоянные множители. В
+работе \emph{n} -- количество символов исходного текста; \emph{m} --
+количество токенов; \emph{u} -- количество уникальных токенов; \emph{N}
+-- размер N-граммы.
+
+\begin{itemize}
+\item
+  \emph{O}(1) -- константная сложность;
+\item
+  \emph{O}(\emph{n}) -- линейная сложность;
+\item
+  \emph{O}(\emph{mN}) -- сложность построения последовательностей длины
+  \emph{N} с копированием каждого окна;
+\item
+  \emph{O}(\emph{u}log\emph{u}) -- типичная сложность сортировки
+  уникальных элементов.
+\end{itemize}
+
+Если алгоритм состоит из нескольких последовательных этапов, затраты
+этих этапов складываются. Морфологический анализ зависит от реализации
+библиотеки, словаря и характеристик конкретного слова, поэтому его
+стоимость удобнее описывать отдельно.
+
+\subsection{Обработка естественного
+языка}\label{ux43eux431ux440ux430ux431ux43eux442ux43aux430-ux435ux441ux442ux435ux441ux442ux432ux435ux43dux43dux43eux433ux43e-ux44fux437ux44bux43aux430}
+
+Обработка естественного языка (Natural Language Processing, NLP) --
+область информатики, изучающая методы автоматизированной работы с
+текстом и речью. К её задачам относятся токенизация, морфологический
+анализ, распознавание именованных сущностей, классификация документов,
+анализ тональности, машинный перевод и ответы на вопросы.
+
+В проекте не использовались сложные нейронные сети, лишь базовые
+структуры языка. По моему скромному мнению этого было достаточно для
+понимания самого принципа работы подобных программ.
+
+\subsection{Этапы предварительной обработки
+текста}\label{ux44dux442ux430ux43fux44b-ux43fux440ux435ux434ux432ux430ux440ux438ux442ux435ux43bux44cux43dux43eux439-ux43eux431ux440ux430ux431ux43eux442ux43aux438-ux442ux435ux43aux441ux442ux430}
+
+\subsubsection{Удаление
+HTML-разметки}\label{ux443ux434ux430ux43bux435ux43dux438ux435-html-ux440ux430ux437ux43cux435ux442ux43aux438}
+
+HTML-документ содержит теги, атрибуты и текстовые узлы. Если передать
+исходный код непосредственно в токенизатор, в результаты могут попасть
+названия тегов. Для разбора HTML применяется BeautifulSoup. В программе
+сначала проверяется наличие фрагмента, похожего на HTML-тег, и только
+затем создаётся объект парсинга.
+
+\subsubsection{Приведение к нижнему
+регистру}\label{ux43fux440ux438ux432ux435ux434ux435ux43dux438ux435-ux43a-ux43dux438ux436ux43dux435ux43cux443-ux440ux435ux433ux438ux441ux442ux440ux443}
+
+Слова, отличающиеся только регистром, часто должны учитываться как одна
+единица. Для этого в программе используется метод lower(). Например,
+строки «Текст», «ТЕКСТ» и «текст» приводятся к одному варианту. Метод
+lower() достаточен для базовой задачи, хотя в Unicode существует также
+метод casefold().
+
+\subsubsection{Удаление пунктуации и
+цифр}\label{ux443ux434ux430ux43bux435ux43dux438ux435-ux43fux443ux43dux43aux442ux443ux430ux446ux438ux438-ux438-ux446ux438ux444ux440}
+
+В программе применяется регулярное выражение, которое заменяет все
+символы, не относящиеся к латинским буквам, русским буквам и пробельным
+символам, на пробел. Таким образом, удаляются знаки пунктуации и цифры.
+
+Замена на пробел, а не простое удаление, предотвращает склеивание
+соседних слов. Например, «веб-разработка» превращается в два токена
+«веб» и «разработка».
+
+У данного правила есть ограничение: оно не сохраняет буквы других
+алфавитов, диакритические знаки, апострофы и цифры. Поэтому программа
+ориентирована на базовую обработку русского и английского текста, а не
+на универсальную обработку всех письменностей.
+
+\subsubsection{Токенизация}\label{ux442ux43eux43aux435ux43dux438ux437ux430ux446ux438ux44f}
+
+Токенизация -- разделение текста на отдельные элементы. В программе
+используется метод split(), который разбивает строку по
+последовательностям пробельных символов. Результатом является список
+слов. Такой вариант прост и эффективен, но не выделяет специальные
+сущности вроде URL, дат и составных идентификаторов.
+
+\subsubsection{Удаление
+стоп-слов}\label{ux443ux434ux430ux43bux435ux43dux438ux435-ux441ux442ux43eux43f-ux441ux43bux43eux432}
+
+Стоп-слова -- часто встречающиеся слова, которые для некоторых видов
+статистического анализа могут иметь небольшую различительную ценность. В
+программе наборы стоп-слов загружаются из корпуса NLTK. Для русского
+языка список дополнительно расширяется набором пользовательских
+элементов. Загруженные множества сохраняются в словаре-кэше, чтобы не
+обращаться к корпусу при каждом вызове функции.
+
+Удаление стоп-слов зависит от задачи. Частица «не» может быть важна для
+анализа тональности, поэтому автоматическое удаление любого служебного
+слова способно ухудшить смысловую интерпретацию. В данной реализации
+используется стандартный список NLTK и дополнительные русские элементы;
+состав списка следует учитывать при оценке результата.
+
+\subsubsection{Лемматизация}\label{ux43bux435ux43cux43cux430ux442ux438ux437ux430ux446ux438ux44f}
+
+Лемматизация приводит слово к нормальной словарной форме. Для русского
+языка применяется pymorphy3: анализатор возвращает варианты
+морфологического разбора, а программа выбирает первый вариант и
+использует его поле normal\_form. Для английского языка используется
+WordNetLemmatiz из NLTK.
+
+Ограничение английской реализации заключается в том, что метод lemmatiz
+вызывается без указания части речи. В таком случае WordNetLemmatizer по
+умолчанию рассматривает слово как существительное. Поэтому глаголы и
+прилагательные могут не приводиться к ожидаемой форме. Для повышения
+точности следует добавить морфологическую разметку и передавать
+соответствующую часть речи.
+
+\subsection{N-граммы}\label{n-ux433ux440ux430ux43cux43cux44b}
+
+N-грамма -- последовательность из \emph{N} соседних токенов. Униграмма
+содержит одно слово, биграмма -- два, триграмма -- три. Для списка из
+\emph{m} токенов количество последовательных N-грамм при
+\emph{m}≥\emph{N} равно:
+
+\emph{K} =\emph{m}−\emph{N}+1\emph{.}
+
+В программе используется скользящее окно: на каждом шаге берётся
+фрагмент списка длиной \emph{N}, который преобразуется в кортеж. Для
+фиксированного \emph{N} количество окон линейно зависит от числа
+токенов.
+
+\subsection{Словарный анализ
+тональности}\label{ux441ux43bux43eux432ux430ux440ux43dux44bux439-ux430ux43dux430ux43bux438ux437-ux442ux43eux43dux430ux43bux44cux43dux43eux441ux442ux438}
+
+Анализ тональности предназначен для приблизительного определения
+положительной или отрицательной окраски текста. В программе используется
+два множества: положительных и отрицательных слов. Для каждого токена
+выполняется проверка принадлежности к этим множествам. Положительные и
+отрицательные совпадения подсчитываются отдельно.
+
+\begin{quote}
+Итоговая оценка рассчитывается по формуле:
+\end{quote}
+
+\emph{P}−\emph{N}
+
+\emph{S}= \emph{,}
+
+\emph{T}
+
+где \emph{P} -- число положительных совпадений, \emph{N} -- число
+отрицательных совпадений, \emph{T} -- общее количество токенов. Если
+токенов нет, функция возвращает нулевые значения. Показатель отражает
+разность положительных и отрицательных совпадений относительно общего
+размера списка, а не вероятность положительной тональности.
+
+Метод не учитывает контекст, отрицания, сарказм и интенсивность
+выражения. Он также зависит от точного совпадения токенов со словарём.
+Поэтому результат следует трактовать как простую словарную оценку, а не
+как полноценное понимание эмоционального содержания текста.
+
+\subsection{Классификация стиля по маркерным
+словам}\label{ux43aux43bux430ux441ux441ux438ux444ux438ux43aux430ux446ux438ux44f-ux441ux442ux438ux43bux44f-ux43fux43e-ux43cux430ux440ux43aux435ux440ux43dux44bux43c-ux441ux43bux43eux432ux430ux43c}
+
+В программе заданы три группы маркеров: научный, новостной и разговорный
+стиль. Для каждой группы создаётся счётчик. При просмотре токенов
+значение счётчика увеличивается, если токен входит в соответствующее
+множество маркеров. В главной программе выбирается стиль с максимальным
+числом совпадений.
+
+Этот подход является эвристическим. Он не обучается на размеченном
+корпусе, не учитывает синтаксис и распределение признаков по документу.
+Кроме того, токены поступают в классификатор уже после лемматизации.
+Если словарь маркеров содержит форму «сообщил», а лемматизатор вернул
+«сообщить», совпадение не произойдёт. Следовательно, словари маркеров
+необходимо согласовать с нормальными формами слов либо сравнивать с
+исходными токенами.
+
+\subsection{Оценка
+читаемости}\label{ux43eux446ux435ux43dux43aux430-ux447ux438ux442ux430ux435ux43cux43eux441ux442ux438}
+
+В программе вычисляется средняя длина слова в символах и средняя длина
+предложения в токенах. Затем используется выражение:
+
+\emph{R}=
+206\emph{,}835−1\emph{,}3\emph{L\textsubscript{s}}−60\emph{,}1\emph{L\textsubscript{w},}
+
+где \emph{L\textsubscript{s }}-- среднее число токенов на предложение,
+\emph{L\textsubscript{w }}-- среднее число символов в слове.
+
+Несмотря на название, данное выражение нельзя считать классическим
+индексом Флеша. Это индекс который определяет читаемость текста
+основываясь на длине предложений и количестве слогов в слове, но мой
+вариант выполнен проще и учитывает лишь длину слов вместо кол-ва слогов.
+
+\subsection{Используемые
+библиотеки}\label{ux438ux441ux43fux43eux43bux44cux437ux443ux435ux43cux44bux435-ux431ux438ux431ux43bux438ux43eux442ux435ux43aux438}
+
+\begin{quote}
+Таблица 2: Библиотеки и модули проекта
+\end{quote}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2489}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3213}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4299}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Библиотека
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Назначение
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Применение
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+BeautifulSoup & Разбор HTML & Извлечение текстового содержимого \\
+NLTK & Инструменты
+
+NLP и корпуса & Стоп-слова и английская лемматизация \\
+pymorphy3 & Морфологический анализ русского языка & Получение нормальной
+формы слова \\
+collections & Стандартные структуры данных & Подсчёт частот с помощью
+Counter \\
+re & Регулярные выражения & Проверка HTMLподобных тегов, очистка,
+подсчёт предложений \\
+argparse & Аргументы командной строки & Обработка параметров запуска \\
+pathlib & Работа с путями & Представление входного и выходного файлов \\
+\end{longtable}
+
+\section{Анализ требований и проектирование
+программы}\label{ux430ux43dux430ux43bux438ux437-ux442ux440ux435ux431ux43eux432ux430ux43dux438ux439-ux438-ux43fux440ux43eux435ux43aux442ux438ux440ux43eux432ux430ux43dux438ux435-ux43fux440ux43eux433ux440ux430ux43cux43cux44b}
+
+\subsection{Назначение
+программы}\label{ux43dux430ux437ux43dux430ux447ux435ux43dux438ux435-ux43fux440ux43eux433ux440ux430ux43cux43cux44b}
+
+Разрабатываемая программа предназначена для чтения текстового файла,
+предварительной обработки его содержимого и выполнения нескольких видов
+анализа. Пользователь указывает входной файл, выходной файл и язык
+обработки. По умолчанию используется русский язык, но доступен и
+английский.
+
+\begin{quote}
+Функциональные требования:
+\end{quote}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\item
+  чтение текстового файла в кодировке UTF-8;
+\item
+  проверка существования входного пути;
+\item
+  удаление HTML-разметки при обнаружении HTML-подобных тегов;
+\item
+  приведение текста к нижнему регистру;
+\item
+  замена пунктуации и цифр пробелами;
+\item
+  токенизация и фильтрация стоп-слов;
+\item
+  лемматизация с учётом выбранного языка;
+\item
+  подсчёт частот слов и сохранение результата;
+\item
+  извлечение биграмм и вывод пяти наиболее частотных сочетаний;
+\item
+  словарная оценка тональности;
+\item
+  подсчёт маркеров трёх стилей и выбор стиля с наибольшим числом
+  совпадений;
+\item
+  вычисление экспериментального показателя читаемости.
+\end{enumerate}
+
+Нефункциональные требования включают модульность, понятность командной
+строки, воспроизводимость результата и использование распространённых
+библиотек Python. Программа должна запускаться в окружении с
+установленными зависимостями и ресурсами NLTK.
+
+\subsection{Архитектура программного
+решения}\label{ux430ux440ux445ux438ux442ux435ux43aux442ux443ux440ux430-ux43fux440ux43eux433ux440ux430ux43cux43cux43dux43eux433ux43e-ux440ux435ux448ux435ux43dux438ux44f}
+
+Программа состоит из четырёх основных Python-модулей. Модуль main.py
+является точкой входа и управляет последовательностью выполнения. Модуль
+cleaner.py выполняет очистку и лемматизацию. Модуль utils.py содержит
+функции чтения, подсчёта частот, сохранения и подсчёта предложений.
+Модуль analytics.py реализует N-граммы, анализ тональности,
+классификацию стиля и показатель читаемости.
+
+\begin{quote}
+Таблица 3: Назначение программных модулей
+\end{quote}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2402}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3101}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4498}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\begin{quote}
+Модуль
+\end{quote}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\begin{quote}
+Основные функции
+\end{quote}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\begin{quote}
+Ответственность
+\end{quote}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+main.py
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+main()
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Параметры запуска, управление обработкой и вывод аналитики
+\end{quote}
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+cleaner.py
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+clean\_text(), tokenize(),
+
+lemmatize() и др.
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Очистка, фильтрация и нормализация токенов
+\end{quote}
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+utils.py
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+read\_file(), count\_frequencies() save\_results(), count\_sentences()
+\end{quote}
+\end{minipage} & Ввод-вывод и вспомога-
+
+,тельные операции \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+analytics.py
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+extract\_ngrams(), analyze\_sentiment( classify\_style(),
+calculate\_readabili
+\end{quote}
+\end{minipage} & Дополнительный анализ
+
+),текста
+
+ty() \\
+\end{longtable}
+
+\subsection{Входные и выходные
+данные}\label{ux432ux445ux43eux434ux43dux44bux435-ux438-ux432ux44bux445ux43eux434ux43dux44bux435-ux434ux430ux43dux43dux44bux435}
+
+Входом является текстовый файл UTF-8. Выходной файл содержит частоты
+токенов в виде строк «слово -- табуляция -- количество». Дополнительные
+характеристики не сохраняются в этот файл: они выводятся в консоль.
+
+Это различие важно для корректного описания интерфейса программы.
+
+\begin{quote}
+Таблица 4: Входные и выходные данные программы
+\end{quote}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2402}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3799}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3800}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\begin{quote}
+Тип
+\end{quote}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\begin{quote}
+Формат
+\end{quote}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\begin{quote}
+Содержание
+\end{quote}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Вход
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Текстовый файл UTF-
+
+8
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Исходный текст, возможно с HTML-
+
+фрагментами
+\end{quote}
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Промежуточн данные
+\end{quote}
+\end{minipage} & ыеСписок строк &
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Очищенные и лемматизированные токены
+\end{quote}
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Выходной файл
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Текст с разделителем табуляцией
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+Частоты отдельных
+
+\begin{quote}
+токенов
+\end{quote}
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Консоль
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Текстовый вывод
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Топ биграмм, тональность, стиль и оценка читаемости
+\end{quote}
+\end{minipage} \\
+\end{longtable}
+
+\subsection{Последовательность работы
+программы}\label{ux43fux43eux441ux43bux435ux434ux43eux432ux430ux442ux435ux43bux44cux43dux43eux441ux442ux44c-ux440ux430ux431ux43eux442ux44b-ux43fux440ux43eux433ux440ux430ux43cux43cux44b}
+
+После запуска модуль main.py разбирает аргументы командной строки.
+Обязательными являются входной и выходной пути. Язык выбирается из двух
+допустимых вариантов: russian или english. Затем проверяется
+существование входного пути, читается текст, запускается функция
+clean\_text() и выполняется подсчёт частот.
+
+После сохранения частот программа строит биграммы из обработанных
+токенов. Затем рассчитываются словарная тональность, оценки маркеров
+стиля, количество предложений исходного текста и экспериментальный
+показатель читаемости. Итоговые показатели печатаются в консоль.
+
+\subsection{Параметры командной
+строки}\label{ux43fux430ux440ux430ux43cux435ux442ux440ux44b-ux43aux43eux43cux430ux43dux434ux43dux43eux439-ux441ux442ux440ux43eux43aux438}
+
+\begin{quote}
+Для взаимодействия с пользователем применяется библиотека argparse.
+\end{quote}
+
+В программе предусмотрены следующие параметры:
+
+\begin{itemize}
+\item
+  --input или -i -- путь к входному файлу; параметр обязателен;
+\item
+  --output или -o -- путь к файлу с частотами; параметр обязателен;
+\item
+  --language или -l -- язык обработки: russian или english; значение по
+  умолчанию -- russian.
+\end{itemize}
+
+Пример запуска:
+
+python main.py -\/-input input.txt -\/-output results.txt -\/-language
+russia
+
+В исходной версии программы параметр размера N-граммы пользователю не
+передаётся: в главном модуле функция extract\_ngrams() вызывается с
+фиксированным значением \emph{N} = 2. Поэтому фактически программа
+строит биграммы.
+
+\section{Реализация программных
+модулей}\label{ux440ux435ux430ux43bux438ux437ux430ux446ux438ux44f-ux43fux440ux43eux433ux440ux430ux43cux43cux43dux44bux445-ux43cux43eux434ux443ux43bux435ux439}
+
+\subsection{Модуль
+main.py}\label{ux43cux43eux434ux443ux43bux44c-main.py}
+
+Модуль main.py координирует работу остальных частей проекта. Сначала
+создаётся объект парсера аргументов, затем проверяется наличие входного
+пути. После чтения файла запускается очистка текста. Частоты токенов
+сохраняются в выходной файл. Далее строятся биграммы, вычисляется
+тональность, определяется стиль и рассчитывается читаемость.
+
+Важная особенность текущей реализации: classify\_style() возвращает
+словарь с тремя ключами независимо от того, пустой ли список токенов.
+Поэтому вызов max() не приводит к ошибке пустого словаря, но при пустом
+тексте выбирается первый стиль с нулевым количеством совпадений. Это
+поведение лучше заменить отдельным сообщением «недостаточно данных для
+классификации».
+
+def main() -\textgreater{} None:
+
+\begin{quote}
+parser = argparse.ArgumentParser(description="Анализ текстовых данн
+parser.add\_argument("-\/-input", "-i", type=Path, required=True,
+\end{quote}
+
+help="Входной файл")
+
+\begin{quote}
+parser.add\_argument("-\/-output", "-o", type=Path, required=True,
+\end{quote}
+
+help="Выходной файл")
+
+\begin{quote}
+parser.add\_argument("-\/-language", "-l", default="russian",
+
+choices=["russian", "english"])
+
+args = parser.parse\_args()
+
+if not args.input.exists():
+
+print(f"[ERROR] Файл не найден: \{args.input\}", file=sys.stderr)
+sys.exit(1)
+
+raw\_text = read\_file(args.input)
+
+tokens = clean\_text(raw\_text, language=args.language) frequencies =
+count\_frequencies(tokens) save\_results(frequencies, args.output)
+
+bigrams = extract\_ngrams(tokens, n=2)
+
+bigram\_freqs = count\_frequencies([" ".join(bg) for bg in bigrams])
+sentiment = analyze\_sentiment(tokens) style\_scores =
+classify\_style(tokens)
+
+predicted\_style = max(style\_scores, key=style\_scores.get)
+sentences\_count = count\_sentences(raw\_text)
+
+readability = calculate\_readability(tokens, sentences\_count)
+\end{quote}
+
+В полном файле после этой последовательности располагается
+форматированный вывод результатов в консоль. Проверка exists()
+подтверждает существование пути, но не гарантирует, что путь является
+обычным файлом. Для повышения надёжности целесообразно использовать
+is\_file() и обрабатывать исключения чтения.
+
+\subsection{Модуль
+cleaner.py}\label{ux43cux43eux434ux443ux43bux44c-cleaner.py}
+
+Модуль cleaner.py содержит основной конвейер предобработки. В начале
+файла импортируются регулярные выражения, типы данных, pymorphy3,
+BeautifulSoup и инструменты NLTK. Морфологический анализатор русского
+языка и английский лемматизатор создаются один раз на уровне модуля. Это
+позволяет не инициализировать их при каждом вызове функции.
+
+\subsubsection{Загрузка стоп-слов и
+кэширование}\label{ux437ux430ux433ux440ux443ux437ux43aux430-ux441ux442ux43eux43f-ux441ux43bux43eux432-ux438-ux43aux44dux448ux438ux440ux43eux432ux430ux43dux438ux435}
+
+Функция \_get\_stopwords(language) загружает стоп-слова NLTK для
+выбранного языка. Для русского языка список дополняется
+пользовательскими элементами. Полученный набор помещается в словарь
+\_STOPWORDS\_CACHE. При повторном обращении к тому же языку загрузка не
+выполняется заново.
+
+Кэширование снижает повторные затраты на получение ресурсов, но не
+устраняет необходимость предварительной установки корпусов NLTK. Если
+корпус отсутствует, вызов stopwords.words() может привести к исключению
+LookupError. В файле зависимостей перечислена библиотека NLTK, однако
+сами языковые корпуса автоматически не устанавливаются командой pip
+install.
+
+\subsubsection{Удаление
+HTML}\label{ux443ux434ux430ux43bux435ux43dux438ux435-html}
+
+Перед созданием BeautifulSoup регулярное выражение \_HTML\_TAG\_RE
+проверяет наличие фрагмента, похожего на HTML-тег. Если совпадений нет,
+исходная строка возвращается без парсинга. Если совпадение обнаружено,
+создаётся парсер и вызывается get\_text(separator=). Текущая функция не
+удаляет отдельно содержимое элементов script и style; их текст может
+попасть в результат. Эвристика регулярного выражения также не является
+полноценной проверкой корректности HTML. \_HTML\_TAG\_RE =
+re.compile(r"\textless[a-zA-Z/][\^{}\textgreater]*\textgreater")
+
+def remove\_html\_tags(text: Optional[str]) -\textgreater{} str:
+
+\begin{quote}
+if text is None or not isinstance(text, str):
+
+return ""
+
+if not \_HTML\_TAG\_RE.search(text):
+
+return text
+
+soup = BeautifulSoup(text, "html.parser") return
+soup.get\_text(separator=" ")
+\end{quote}
+
+\subsubsection{Нормализация и
+очистка}\label{ux43dux43eux440ux43cux430ux43bux438ux437ux430ux446ux438ux44f-ux438-ux43eux447ux438ux441ux442ux43aux430}
+
+Функция to\_lowercase() приводит текст к нижнему регистру. Функция
+normalize\_whitespace() схлопывает последовательности пробельных
+символов, однако в текущем конвейере clean\_text() она не вызывается.
+Это не нарушает токенизацию, поскольку метод split() самостоятельно
+разделяет строку по последовательностям пробельных символов. Тем не
+менее неиспользуемую функцию следует либо удалить, либо явно включить в
+конвейер.
+
+Функция remove\_punctuation() заменяет все символы, кроме латинских и
+русских букв и пробелов, на пробел. В частности, удаляются цифры.
+
+Функция tokenize() вызывает split() и возвращает список токенов.
+
+def to\_lowercase(text: str) -\textgreater{} str: return text.lower()
+
+def remove\_punctuation(text: str) -\textgreater{} str:
+
+\begin{quote}
+return re.sub(r"[\^{}a-zA-Zа-яА-ЯёЁ\textbackslash s]", " ", text)
+\end{quote}
+
+def tokenize(text: str) -\textgreater{} List[str]:
+
+\begin{quote}
+return text.split()
+\end{quote}
+
+\subsubsection{Фильтрация и
+лемматизация}\label{ux444ux438ux43bux44cux442ux440ux430ux446ux438ux44f-ux438-ux43bux435ux43cux43cux430ux442ux438ux437ux430ux446ux438ux44f}
+
+Функция remove\_stopwords() исключает токены, которые входят в множество
+стоп-слов. Функция lemmatize() выбирает инструмент в зависимости от
+языка. Для русского языка используется первый результат MorphAnalyzer а
+для английского -- WordNetLemmatizer.lemmatize() без указания части
+речи.
+
+def remove\_stopwords(tokens: List[str], language: str = "russian")
+-\textgreater{} L stop\_words = \_get\_stopwords(language)
+
+\begin{quote}
+return [token for token in tokens if token not in stop\_words]
+\end{quote}
+
+def lemmatize(tokens: List[str], language: str = "russian")
+-\textgreater{} List[str if language == "russian": return
+[\_MORPH\_RU.parse(token)[0].normal\_form for token in toke
+
+\begin{quote}
+elif language == "english":
+
+return [\_LEMMATIZER\_EN.lemmatize(token) for token in tokens]
+
+else:
+
+raise ValueError(f"Unsupported language: \{language\}")
+\end{quote}
+
+\subsubsection{Полный
+конвейер}\label{ux43fux43eux43bux43dux44bux439-ux43aux43eux43dux432ux435ux439ux435ux440}
+
+Функция clean\_text() объединяет все операции. Она проверяет тип входных
+данных, удаляет HTML при наличии тегов, приводит текст к нижнему
+регистру, очищает пунктуацию, токенизирует, удаляет стоп-слова и
+выполняет лемматизацию.
+
+def clean\_text(raw\_text: Optional[str], language: str = "russian")
+-\textgreater{} L if raw\_text is None or not isinstance(raw\_text,
+str):
+
+\begin{quote}
+return [] text = remove\_html\_tags(raw\_text) text =
+to\_lowercase(text) text = remove\_punctuation(text) tokens =
+tokenize(text)
+
+tokens = remove\_stopwords(tokens, language=language) tokens =
+lemmatize(tokens, language=language) return tokens
+\end{quote}
+
+Порядок операций имеет значение. Фильтрация стоп-слов выполняется до
+лемматизации. Поэтому если словоформа не совпадает с формой в списке
+стоп-слов, она может сохраниться и затем преобразоваться в лемму.
+Альтернативный вариант -- лемматизировать слова перед фильтрацией,
+предварительно приведя список стоп-слов к нормальным формам.
+
+\subsection{Модуль
+utils.py}\label{ux43cux43eux434ux443ux43bux44c-utils.py}
+
+Модуль utils.py содержит вспомогательные операции. Функция read\_file(
+открывает файл в режиме чтения с кодировкой UTF-8 и возвращает его
+содержимое в виде строки. Функция count\_frequencies() создаёт объект
+Counter и возвращает результат most\_common(), то есть список пар
+«элемент -- количество», отсортированный по убыванию частоты. Функция
+save\_results() создаёт родительский каталог выходного пути, если он
+отсутствует, и записывает пары в текстовый файл через табуляцию.
+
+def read\_file(filepath: Path) -\textgreater{} str:
+
+\begin{quote}
+with open(filepath, "r", encoding="utf-8") as f:
+
+return f.read()
+\end{quote}
+
+def count\_frequencies(tokens: List[str]) -\textgreater{}
+List[Tuple[str, int]]:
+
+\begin{quote}
+counter = Counter(tokens) return counter.most\_common()
+\end{quote}
+
+def save\_results(results: List[Tuple[str, int]], filepath:
+Path) -\textgreater{} Non filepath.parent.mkdir(parents=True,
+exist\_ok=True) with open(filepath, "w", encoding="utf-8") as f:
+
+\begin{quote}
+for word, freq in results:
+
+f.write(f"\{word\}\textbackslash t\{freq\}\textbackslash n")
+\end{quote}
+
+Функция count\_sentences() считает последовательности знаков точки,
+восклицательного и вопросительного знаков с помощью регулярного
+выражения. Если такие знаки не найдены, функция возвращает единицу. Это
+упрощённый способ оценки числа предложений: сокращения, инициалы,
+многоточия и десятичные числа могут влиять на результат.
+
+\subsection{Модуль
+analytics.py}\label{ux43cux43eux434ux443ux43bux44c-analytics.py}
+
+Модуль analytics.py реализует четыре аналитические функции. В нём заданы
+словари положительных и отрицательных слов, а также множества маркеров
+трёх стилей.
+
+\subsubsection{Извлечение
+N-грамм}\label{ux438ux437ux432ux43bux435ux447ux435ux43dux438ux435-n-ux433ux440ux430ux43cux43c}
+
+Функция extract\_ngrams(tokens, n) принимает список токенов и размер
+окна. Если \emph{n}≤ 0 либо длина списка меньше \emph{n}, возвращается
+пустой список. В остальных случаях создаётся список кортежей, каждый из
+которых содержит \emph{n} последовательных токенов.
+
+def extract\_ngrams(tokens: List[str], n: int) -\textgreater{}
+List[Tuple[str, ...]]:
+
+\begin{quote}
+if n \textless= 0 or len(tokens) \textless{} n:
+
+return []
+
+return [tuple(tokens[i:i+n]) for i in range(len(tokens) - n +
+1)]
+\end{quote}
+
+В main.py эта функция вызывается с \emph{n}= 2, то есть программа строит
+биграммы. Для списка из \emph{m} токенов формируется не более \emph{m}−1
+биграмм. При создании каждого кортежа копируется до \emph{n} ссылок на
+элементы, поэтому оценка времени составляет \emph{O}(\emph{mn}). Для
+фиксированного \emph{n}= 2 это линейная зависимость от числа токенов.
+
+\subsubsection{Анализ
+тональности}\label{ux430ux43dux430ux43bux438ux437-ux442ux43eux43dux430ux43bux44cux43dux43eux441ux442ux438}
+
+Функция analyze\_sentiment() проходит по списку токенов и подсчитывает
+совпадения с множествами POSITIVE\_WORDS и NEGATIVE\_WORDS. Если список
+пуст, возвращается нулевая оценка. В противном случае вычисляется
+разность положительных и отрицательных совпадений, делённая на общее
+число токенов.
+
+def analyze\_sentiment(tokens: List[str]) -\textgreater{}
+Dict[str, float]:
+
+\begin{quote}
+pos\_count = sum(1 for token in tokens if token in POSITIVE\_WORDS)
+neg\_count = sum(1 for token in tokens if token in NEGATIVE\_WORDS)
+total = len(tokens) if total == 0:
+
+return \{"positive": 0, "negative": 0, "score": 0.0\}
+
+score = (pos\_count - neg\_count) / total
+
+return \{"positive": pos\_count, "negative": neg\_count,
+
+"score": round(score, 3)\}
+\end{quote}
+
+Поскольку на вход подаются лемматизированные токены, элементы словарей
+должны быть записаны в соответствующих нормальных формах. Словарь
+содержит небольшой фиксированный набор слов, поэтому метод не
+обнаруживает все возможные эмоциональные выражения.
+
+\subsubsection{Классификация
+стиля}\label{ux43aux43bux430ux441ux441ux438ux444ux438ux43aux430ux446ux438ux44f-ux441ux442ux438ux43bux44f}
+
+Функция classify\_style() создаёт словарь счётчиков и для каждого токена
+проверяет принадлежность к каждому множеству маркеров. Результатом
+является словарь с количеством совпадений по каждому стилю. В главной
+программе выбирается ключ с максимальным значением.
+
+def classify\_style(tokens: List[str]) -\textgreater{} Dict[str,
+int]:
+
+\begin{quote}
+scores = \{style: 0 for style in STYLE\_MARKERS\} for token in tokens:
+
+for style, markers in STYLE\_MARKERS.items():
+
+if token in markers:
+
+scores[style] += 1
+
+return scores
+\end{quote}
+
+Сложность алгоритма зависит от количества токенов и числа стилевых
+групп. Если число групп фиксировано, обработка линейна по количеству
+токенов. Для улучшения классификации необходимо согласовать маркеры с
+леммами и расширить словари.
+
+\subsubsection{Расчёт экспериментального показателя
+читаемости}\label{ux440ux430ux441ux447ux451ux442-ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux43eux433ux43e-ux43fux43eux43aux430ux437ux430ux442ux435ux43bux44f-ux447ux438ux442ux430ux435ux43cux43eux441ux442ux438}
+
+Функция calculate\_readability() вычисляет среднюю длину слова в
+символах, среднее число токенов на предложение и подставляет эти
+значения в заданную формулу. При нулевом количестве предложений или
+пустом списке токенов возвращается 0.0. Текущая формула не является
+классическим индексом Флеша, поскольку использует среднюю длину слова в
+символах вместо числа слогов и отличается коэффициентами. В
+пояснительной записке поэтому используется термин «экспериментальный
+показатель читаемости (эвристика)». Его значения нельзя напрямую
+сопоставлять с нормативными шкалами читаемости.
+
+\section{Оценка сложности, тестирование и анализ
+ограничений}\label{ux43eux446ux435ux43dux43aux430-ux441ux43bux43eux436ux43dux43eux441ux442ux438-ux442ux435ux441ux442ux438ux440ux43eux432ux430ux43dux438ux435-ux438-ux430ux43dux430ux43bux438ux437-ux43eux433ux440ux430ux43dux438ux447ux435ux43dux438ux439}
+
+\subsection{Асимптотическая оценка
+операций}\label{ux430ux441ux438ux43cux43fux442ux43eux442ux438ux447ux435ux441ux43aux430ux44f-ux43eux446ux435ux43dux43aux430-ux43eux43fux435ux440ux430ux446ux438ux439}
+
+В таблице приведены теоретические оценки. Они характеризуют порядок
+роста затрат и не являются результатами замеров времени на конкретном
+компьютере.
+
+\begin{quote}
+Таблица 5: Оценка временной сложности операций
+\end{quote}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2872}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2391}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4736}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Операция
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Оценка
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Обоснование
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Чтение файла & \emph{O}(\emph{n}) & Чтение всех символов исходного
+текста \\
+Проверка
+
+HTML & \emph{O}(\emph{n}) & Регулярное выражение просматривает строку \\
+Разбор HTML & Зависит от документа, обычно порядка \emph{O}(\emph{n}) &
+Построение структуры и извлечение текстовых узлов \\
+Приведение регистра & \emph{O}(\emph{n}) & Обработка символов строки \\
+Очистка регулярным выражением & Обычно
+
+\emph{O}(\emph{n}) & Проверка символов и формирование новой строки \\
+Токенизация & \emph{O}(\emph{n}) & Разделение строки по пробельным
+символам \\
+Фильтрация стоп-слов & В среднем
+
+\emph{O}(\emph{m}) & Проверка каждого токена в множестве \\
+Лемматизация & Зависит от анализатора и
+
+словаря & Для каждого токена выполняется морфологический
+
+разбор \\
+Подсчёт частот & В среднем
+
+\emph{O}(\emph{m}) & Обновление счётчика каждого токена \\
+Сортировка частот & \emph{O}(\emph{u}log\emph{u}) & Формирование списка
+наиболее частых элементов \\
+Построение Nграмм & \emph{O}(\emph{mN}) & Создание окон длины
+\emph{N} \\
+Классификация стиля & \emph{O}(\emph{mq}) & \emph{q} -- число стилевых
+групп; в проекте оно фиксировано \\
+\end{longtable}
+
+Для используемых в программе биграмм \emph{N}=2, поэтому построение
+последовательностей имеет линейную зависимость от количества токенов.
+Подсчёт частот также в среднем линейный. Существенную долю времени могут
+занимать морфологический анализ и первоначальная загрузка языковых
+ресурсов.
+
+\subsection{Оценка потребления
+памяти}\label{ux43eux446ux435ux43dux43aux430-ux43fux43eux442ux440ux435ux431ux43bux435ux43dux438ux44f-ux43fux430ux43cux44fux442ux438}
+
+Исходная строка требует память, пропорциональную числу символов
+\emph{n}. Список токенов хранит до \emph{m} строковых объектов. Словарь
+частот содержит до \emph{u} уникальных ключей. Список биграмм содержит
+до \emph{m}−1 кортежей, каждый из двух токенов. Дополнительная память
+расходуется на словари стоп-слов, маркеров стиля и кэш ресурсов.
+
+В текущей реализации текст полностью читается в память методом read().
+Поэтому программа ориентирована на документы умеренного размера. Для
+больших корпусов можно рассмотреть потоковую обработку, при которой
+данные читаются блоками, а счётчики накапливаются постепенно. При этом
+необходимо аккуратно обрабатывать границы блоков, чтобы не терять слова
+и N-граммы, пересекающие эти границы.
+
+\subsection{Тестирование
+программы}\label{ux442ux435ux441ux442ux438ux440ux43eux432ux430ux43dux438ux435-ux43fux440ux43eux433ux440ux430ux43cux43cux44b}
+
+Тестирование должно проверять отдельные функции и взаимодействие
+модулей. Лучше всего было выделить следующие группы тестов:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\item
+  чтение существующего файла UTF-8;
+\item
+  обработка пустого текста и значения None;
+\item
+  удаление HTML-подобных тегов;
+\item
+  сохранение русских букв и символа «ё»;
+\item
+  замена цифр и пунктуации пробелами;
+\item
+  корректность токенизации;
+\item
+  фильтрация стоп-слов для русского и английского языков;
+\item
+  приведение русских словоформ к нормальной форме;
+\item
+  построение биграмм на коротком и длинном списке;
+\item
+  корректность частотного подсчёта и сохранения файла;
+\item
+  обработка отсутствующих ресурсов NLTK;
+\item
+  проверка результата при пустом списке токенов.
+\end{enumerate}
+
+В проекте присутствует зависимость от корпусов NLTK. Для английской
+лемматизации может потребоваться ресурс WordNet, а для фильтрации --
+набор стоп-слов. Эти ресурсы устанавливаются отдельно от пакета NLTK.
+
+Следовательно, перед запуском тестов необходимо подготовить окружение.
+
+\subsection{Примеры контрольных
+тестов}\label{ux43fux440ux438ux43cux435ux440ux44b-ux43aux43eux43dux442ux440ux43eux43bux44cux43dux44bux445-ux442ux435ux441ux442ux43eux432}
+
+Для функции извлечения N-грамм можно использовать небольшой входной
+список, результат для которого легко вычислить вручную.
+
+tokens = ["алгоритм", "обрабатывает", "текст"] assert
+extract\_ngrams(tokens, 2) == [
+
+\begin{quote}
+("алгоритм", "обрабатывает"),
+
+("обрабатывает", "текст")
+\end{quote}
+
+]
+
+assert extract\_ngrams(["одно"], 2) == [] assert
+extract\_ngrams(tokens, 0) == []
+
+Для функции частотного подсчёта проверяется, что повторяющиеся слова
+получают соответствующее количество:
+
+assert count\_frequencies(
+
+\begin{quote}
+["текст", "алгоритм", "текст"]
+\end{quote}
+
+) == [("текст", 2), ("алгоритм", 1)]
+
+Для функции тональности следует проверить пустой вход:
+
+assert analyze\_sentiment([]) == \{
+
+\begin{quote}
+"positive": 0, "negative": 0, "score": 0.0
+\end{quote}
+
+\}
+
+\subsection{Экспериментальная часть и представление
+результатов}\label{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux430ux44f-ux447ux430ux441ux442ux44c-ux438-ux43fux440ux435ux434ux441ux442ux430ux432ux43bux435ux43dux438ux435-ux440ux435ux437ux443ux43bux44cux442ux430ux442ux43eux432}
+
+\begin{quote}
+Для проверки программы использовался текст ``Преступление и наказание''
+Ф.М.Достоевского объёмом более 125000 строк.
+
+Результаты видны ниже.
+
+Таблица 6: Таблица частотного анализа
+\end{quote}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1076}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.5986}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2938}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+№
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Токен
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Частота
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+1
+\end{quote}
+\end{minipage} & знать & 630 \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+2
+\end{quote}
+\end{minipage} & раскольник & 567 \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+3
+\end{quote}
+\end{minipage} & свой & 550 \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+4
+\end{quote}
+\end{minipage} & один & 547 \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+5
+\end{quote}
+\end{minipage} & сказать & 544 \\
+\end{longtable}
+
+\begin{quote}
+Таблица 7: Таблица наиболее частотных биграмм
+\end{quote}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.0968}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.6390}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2642}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+№
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Биграмма
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Частота
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+1
+\end{quote}
+\end{minipage} & \textquotesingle катерина иванович\textquotesingle{} &
+223 \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+2
+\end{quote}
+\end{minipage} & \textquotesingle пётр петрович\textquotesingle{} &
+179 \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+3
+\end{quote}
+\end{minipage} & \textquotesingle пульхерия
+александрович\textquotesingle{} & 127 \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+4
+\end{quote}
+\end{minipage} & \textquotesingle авдотья романович\textquotesingle{} &
+118 \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+5
+\end{quote}
+\end{minipage} & \textquotesingle хе хе\textquotesingle{} & 87 \\
+\end{longtable}
+
+\begin{quote}
+Таблица 8: Таблица сводных показателей аналитики
+\end{quote}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5001}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.4999}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Показатель
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Результат запуска
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Количество токенов после очистки & 11223 \\
+Количество положительных совпадений & 243 \\
+Количество отрицательных совпадений & 109 \\
+Оценка тональности & 0.01 \\
+Предполагаемый стиль & Научный \\
+Экспериментальный показатель читаемости & -216.36 \\
+\end{longtable}
+
+Такие значения биграмм получились из-за того, что отчества приводятся к
+начальной форме слова, а несовпадение стиля вызвано тем, что текст
+``Преступление и наказание'' довольно сложный. Так же надо учитывать,
+что в словаре довольно мало стилей, всего 3 и слов для их определения
+немного. Низкая читаемость текста обусловлена тем, что предложения могут
+быть очень длинными в таких произведениях.
+
+\subsection{Возможные направления дальнейшего
+развития}\label{ux432ux43eux437ux43cux43eux436ux43dux44bux435-ux43dux430ux43fux440ux430ux432ux43bux435ux43dux438ux44f-ux434ux430ux43bux44cux43dux435ux439ux448ux435ux433ux43e-ux440ux430ux437ux432ux438ux442ux438ux44f}
+
+В качестве направлений развития можно выделить поддержку форматов DOCX и
+PDF, автоматическое определение языка документа, сохранение пунктуации и
+сегментацию предложений, настройку списков стоп-слов через
+конфигурационный файл, экспорт частот и аналитических оценок в CSV или
+JSON, добавление графиков распределения частот, расширение словарей
+тональности и маркеров стиля, применение контекстных моделей, а также
+измерение времени выполнения отдельных этапов на корпусах разного
+размера.
+
+\subsection{Выводы по
+главе}\label{ux432ux44bux432ux43eux434ux44b-ux43fux43e-ux433ux43bux430ux432ux435}
+
+В практической части рассмотрена фактическая архитектура программы из
+четырёх модулей. Описаны параметры запуска, входные и выходные данные,
+конвейер предобработки, подсчёт частот, построение биграмм, словарный
+анализ тональности, классификация стиля и экспериментальный показатель
+читаемости. Проведён анализ ограничений исходной реализации и
+сформулированы конкретные рекомендации по её улучшению.
+
+\section*{Заключение}\label{ux437ux430ux43aux43bux44eux447ux435ux43dux438ux435}
+\addcontentsline{toc}{section}{Заключение}
+
+В ходе выполнения курсового проекта рассмотрены алгоритмы
+предварительной обработки и базового анализа текстовых данных на языке
+Python. Изучены свойства алгоритмов, особенности списков, множеств,
+словарей и кортежей, а также принципы оценки вычислительной сложности.
+
+Проанализированы основные этапы подготовки текста: извлечение
+содержимого HTML, приведение к нижнему регистру, замена пунктуации и
+цифр пробелами, токенизация, удаление стоп-слов и лемматизация.
+Рассмотрены библиотеки BeautifulSoup, NLTK и pymorphy3, а также
+стандартные средства Python для работы с файлами, регулярными
+выражениями и подсчётом частот.
+
+Проведён анализ программной реализации, состоящей из модулей main.py,
+cleaner.py, utils.py и analytics.py. Установлено, что программа читает
+текстовый файл UTF-8, выполняет очистку и лемматизацию, сохраняет
+частоты токенов, строит биграммы и выводит в консоль словарную оценку
+тональности, результат классификации стиля и экспериментальный
+показатель читаемости.
+
+Рассмотрены вычислительные затраты основных операций. Большинство этапов
+обработки строки и подсчёта частот имеют линейную зависимость от размера
+входных данных. Построение биграмм также линейно по числу токенов,
+поскольку размер окна фиксирован и равен двум. Сортировка частот требует
+дополнительных затрат, зависящих от числа уникальных токенов.
+
+В процессе проверки выявлены ограничения реализации: необходимость
+отдельно устанавливать корпуса NLTK, ограниченность словарей тональности
+и стиля, возможное несовпадение маркеров с лемматизированными токенами,
+упрощённый подсчёт предложений и некорректное наименование формулы
+читаемости индексом Флеша. Предложены изменения, направленные на
+повышение надёжности и точности программы.
+
+Таким образом, цель работы -- разработать и исследовать программу для
+предобработки и базового лингвистического анализа текста -- достигнута
+на уровне реализации и анализа исходного программного решения.
+
+\section*{Список использованных
+источников}\label{ux441ux43fux438ux441ux43eux43aux438-ux441ux43fux438ux441ux43eux43bux44cux437ux43eux432ux430ux43dux43dux44bux445-ux438ux441ux442ux43eux447ux43dux438ux43aux43eux432}
+\addcontentsline{toc}{section}{Список использованных источников}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  https://ru.wikipedia.org/wiki/\%D0\%98\%D0\%BD\%D0\%B4\%D0\%B5\%D0\%BA\%D1\%81\_\%D1\%83\%D0\%B4\%D0\%BE\%D0\%B1\%D0\%BE\%D1\%87\%D0\%B8\%D1\%82\%D0\%B0\%D0\%B5\%D0\%BC\%D0\%BE\%D1\%81\%D1\%82\%D0\%B8
+\item
+  https://www.unite.ai/ru/10-best-python-libraries-for-natural-language-processing/
+\item
+  https://pythonist.ru/8-luchshih-bibliotek-obrabotki-estestvennogo-yazyka-dlya-python-nlp/
+\item
+  https://www.youtube.com/watch?v=4Mjwh9iiQbM
+\item
+  https://habr.com/ru/companies/otus/articles/808435/
+\item
+  \url{https://www.nltk.org/}
+\item
+  https://sky.pro/wiki/analytics/udalenie-stop-slov-polnyj-gajd-po-ochistke-teksta-ot-lishnih-elementov/
+\item
+  https://text.ru/blog/kak-izbavit-sya-ot-slov-parazitov-ochishhenie-rechi-i-teksta
+\item
+  https://habr.com/ru/articles/491260/
+\item
+  \url{https://avidreaders.ru/book/prestuplenie-i-nakazanie-dr-izd.html}
+\end{enumerate}
+
+11. \url{https://habr.com/ru/articles/503420/}
+
+12.
+https://ru.wikipedia.org/wiki/\%D0\%9B\%D0\%B5\%D0\%BC\%D0\%BC\%D0\%B0\%D1\%82\%D0\%B8\%D0\%B7\%D0\%B0\%D1\%86\%D0\%B8\%D1\%8F
+
+\section*{Приложения}\label{ux43fux440ux438ux43bux43eux436ux435ux43dux438ux44f}
+\addcontentsline{toc}{section}{Приложения}
+
+Приложение А. Структура проекта
+
+coursework/ \textbar-\/- main.py
+
+\textbar-\/- cleaner.py
+
+\textbar-\/- utils.py
+
+\textbar-\/- analytics.py
+
+\textbar-\/- requirements.txt
+
+\textbar-\/- data/
+
+\textbar{} \textbar-\/- input.txt
+
+\textbar-\/- results/
+
+\textbar{} \textbar-\/- frequencies.txt
+
+Приложение Б. Зависимости проекта
+
+\begin{quote}
+Содержимое файла requirements.txt:
+\end{quote}
+
+pymorphy3\textgreater=2.0 nltk\textgreater=3.8
+beautifulsoup4\textgreater=4.12 pytest\textgreater=7.4
+
+\end{document}
