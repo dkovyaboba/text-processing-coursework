@@ -1,0 +1,323 @@
+\chapter{Оценка сложности, тестирование и анализ ограничений}
+
+\subsection{Асимптотическая оценка
+операций}\label{ux430ux441ux438ux43cux43fux442ux43eux442ux438ux447ux435ux441ux43aux430ux44f-ux43eux446ux435ux43dux43aux430-ux43eux43fux435ux440ux430ux446ux438ux439}
+
+В таблице приведены теоретические оценки. Они характеризуют порядок
+роста затрат и не являются результатами замеров времени на конкретном
+компьютере.
+
+\begin{quote}
+Таблица 5: Оценка временной сложности операций
+\end{quote}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2872}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2391}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4736}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Операция
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Оценка
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Обоснование
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Чтение файла & \emph{O}(\emph{n}) & Чтение всех символов исходного
+текста \\
+Проверка
+
+HTML & \emph{O}(\emph{n}) & Регулярное выражение просматривает строку \\
+Разбор HTML & Зависит от документа, обычно порядка \emph{O}(\emph{n}) &
+Построение структуры и извлечение текстовых узлов \\
+Приведение регистра & \emph{O}(\emph{n}) & Обработка символов строки \\
+Очистка регулярным выражением & Обычно
+
+\emph{O}(\emph{n}) & Проверка символов и формирование новой строки \\
+Токенизация & \emph{O}(\emph{n}) & Разделение строки по пробельным
+символам \\
+Фильтрация стоп-слов & В среднем
+
+\emph{O}(\emph{m}) & Проверка каждого токена в множестве \\
+Лемматизация & Зависит от анализатора и
+
+словаря & Для каждого токена выполняется морфологический
+
+разбор \\
+Подсчёт частот & В среднем
+
+\emph{O}(\emph{m}) & Обновление счётчика каждого токена \\
+Сортировка частот & \emph{O}(\emph{u}log\emph{u}) & Формирование списка
+наиболее частых элементов \\
+Построение Nграмм & \emph{O}(\emph{mN}) & Создание окон длины
+\emph{N} \\
+Классификация стиля & \emph{O}(\emph{mq}) & \emph{q} -- число стилевых
+групп; в проекте оно фиксировано \\
+\end{longtable}
+
+Для используемых в программе биграмм \emph{N}=2, поэтому построение
+последовательностей имеет линейную зависимость от количества токенов.
+Подсчёт частот также в среднем линейный. Существенную долю времени могут
+занимать морфологический анализ и первоначальная загрузка языковых
+ресурсов.
+
+\subsection{Оценка потребления
+памяти}\label{ux43eux446ux435ux43dux43aux430-ux43fux43eux442ux440ux435ux431ux43bux435ux43dux438ux44f-ux43fux430ux43cux44fux442ux438}
+
+Исходная строка требует память, пропорциональную числу символов
+\emph{n}. Список токенов хранит до \emph{m} строковых объектов. Словарь
+частот содержит до \emph{u} уникальных ключей. Список биграмм содержит
+до \emph{m}−1 кортежей, каждый из двух токенов. Дополнительная память
+расходуется на словари стоп-слов, маркеров стиля и кэш ресурсов.
+
+В текущей реализации текст полностью читается в память методом read().
+Поэтому программа ориентирована на документы умеренного размера. Для
+больших корпусов можно рассмотреть потоковую обработку, при которой
+данные читаются блоками, а счётчики накапливаются постепенно. При этом
+необходимо аккуратно обрабатывать границы блоков, чтобы не терять слова
+и N-граммы, пересекающие эти границы.
+
+\subsection{Тестирование
+программы}\label{ux442ux435ux441ux442ux438ux440ux43eux432ux430ux43dux438ux435-ux43fux440ux43eux433ux440ux430ux43cux43cux44b}
+
+Тестирование должно проверять отдельные функции и взаимодействие
+модулей. Лучше всего было выделить следующие группы тестов:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\item
+  чтение существующего файла UTF-8;
+\item
+  обработка пустого текста и значения None;
+\item
+  удаление HTML-подобных тегов;
+\item
+  сохранение русских букв и символа «ё»;
+\item
+  замена цифр и пунктуации пробелами;
+\item
+  корректность токенизации;
+\item
+  фильтрация стоп-слов для русского и английского языков;
+\item
+  приведение русских словоформ к нормальной форме;
+\item
+  построение биграмм на коротком и длинном списке;
+\item
+  корректность частотного подсчёта и сохранения файла;
+\item
+  обработка отсутствующих ресурсов NLTK;
+\item
+  проверка результата при пустом списке токенов.
+\end{enumerate}
+
+В проекте присутствует зависимость от корпусов NLTK. Для английской
+лемматизации может потребоваться ресурс WordNet, а для фильтрации --
+набор стоп-слов. Эти ресурсы устанавливаются отдельно от пакета NLTK.
+
+Следовательно, перед запуском тестов необходимо подготовить окружение.
+
+\subsection{Примеры контрольных
+тестов}\label{ux43fux440ux438ux43cux435ux440ux44b-ux43aux43eux43dux442ux440ux43eux43bux44cux43dux44bux445-ux442ux435ux441ux442ux43eux432}
+
+Для функции извлечения N-грамм можно использовать небольшой входной
+список, результат для которого легко вычислить вручную.
+
+tokens = ["алгоритм", "обрабатывает", "текст"] assert
+extract\_ngrams(tokens, 2) == [
+
+\begin{quote}
+("алгоритм", "обрабатывает"),
+
+("обрабатывает", "текст")
+\end{quote}
+
+]
+
+assert extract\_ngrams(["одно"], 2) == [] assert
+extract\_ngrams(tokens, 0) == []
+
+Для функции частотного подсчёта проверяется, что повторяющиеся слова
+получают соответствующее количество:
+
+assert count\_frequencies(
+
+\begin{quote}
+["текст", "алгоритм", "текст"]
+\end{quote}
+
+) == [("текст", 2), ("алгоритм", 1)]
+
+Для функции тональности следует проверить пустой вход:
+
+assert analyze\_sentiment([]) == \{
+
+\begin{quote}
+"positive": 0, "negative": 0, "score": 0.0
+\end{quote}
+
+\}
+
+\subsection{Экспериментальная часть и представление
+результатов}\label{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux430ux44f-ux447ux430ux441ux442ux44c-ux438-ux43fux440ux435ux434ux441ux442ux430ux432ux43bux435ux43dux438ux435-ux440ux435ux437ux443ux43bux44cux442ux430ux442ux43eux432}
+
+\begin{quote}
+Для проверки программы использовался текст ``Преступление и наказание''
+Ф.М.Достоевского объёмом более 125000 строк.
+
+Результаты видны ниже.
+
+Таблица 6: Таблица частотного анализа
+\end{quote}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1076}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.5986}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2938}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+№
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Токен
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Частота
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+1
+\end{quote}
+\end{minipage} & знать & 630 \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+2
+\end{quote}
+\end{minipage} & раскольник & 567 \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+3
+\end{quote}
+\end{minipage} & свой & 550 \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+4
+\end{quote}
+\end{minipage} & один & 547 \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+5
+\end{quote}
+\end{minipage} & сказать & 544 \\
+\end{longtable}
+
+\begin{quote}
+Таблица 7: Таблица наиболее частотных биграмм
+\end{quote}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.0968}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.6390}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2642}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+№
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Биграмма
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Частота
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+1
+\end{quote}
+\end{minipage} & \textquotesingle катерина иванович\textquotesingle{} &
+223 \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+2
+\end{quote}
+\end{minipage} & \textquotesingle пётр петрович\textquotesingle{} &
+179 \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+3
+\end{quote}
+\end{minipage} & \textquotesingle пульхерия
+александрович\textquotesingle{} & 127 \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+4
+\end{quote}
+\end{minipage} & \textquotesingle авдотья романович\textquotesingle{} &
+118 \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+5
+\end{quote}
+\end{minipage} & \textquotesingle хе хе\textquotesingle{} & 87 \\
+\end{longtable}
+
+\begin{quote}
+Таблица 8: Таблица сводных показателей аналитики
+\end{quote}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5001}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.4999}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Показатель
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Результат запуска
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Количество токенов после очистки & 11223 \\
+Количество положительных совпадений & 243 \\
+Количество отрицательных совпадений & 109 \\
+Оценка тональности & 0.01 \\
+Предполагаемый стиль & Научный \\
+Экспериментальный показатель читаемости & -216.36 \\
+\end{longtable}
+
+Такие значения биграмм получились из-за того, что отчества приводятся к
+начальной форме слова, а несовпадение стиля вызвано тем, что текст
+``Преступление и наказание'' довольно сложный. Так же надо учитывать,
+что в словаре довольно мало стилей, всего 3 и слов для их определения
+немного. Низкая читаемость текста обусловлена тем, что предложения могут
+быть очень длинными в таких произведениях.
+
+\subsection{Возможные направления дальнейшего
+развития}\label{ux432ux43eux437ux43cux43eux436ux43dux44bux435-ux43dux430ux43fux440ux430ux432ux43bux435ux43dux438ux44f-ux434ux430ux43bux44cux43dux435ux439ux448ux435ux433ux43e-ux440ux430ux437ux432ux438ux442ux438ux44f}
+
+В качестве направлений развития можно выделить поддержку форматов DOCX и
+PDF, автоматическое определение языка документа, сохранение пунктуации и
+сегментацию предложений, настройку списков стоп-слов через
+конфигурационный файл, экспорт частот и аналитических оценок в CSV или
+JSON, добавление графиков распределения частот, расширение словарей
+тональности и маркеров стиля, применение контекстных моделей, а также
+измерение времени выполнения отдельных этапов на корпусах разного
+размера.
+
+\subsection{Выводы по
+главе}\label{ux432ux44bux432ux43eux434ux44b-ux43fux43e-ux433ux43bux430ux432ux435}
+
+В практической части рассмотрена фактическая архитектура программы из
+четырёх модулей. Описаны параметры запуска, входные и выходные данные,
+конвейер предобработки, подсчёт частот, построение биграмм, словарный
+анализ тональности, классификация стиля и экспериментальный показатель
+читаемости. Проведён анализ ограничений исходной реализации и
+сформулированы конкретные рекомендации по её улучшению.
