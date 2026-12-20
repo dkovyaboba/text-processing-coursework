@@ -1,0 +1,274 @@
+\chapter{Анализ требований и проектирование программы}
+
+\subsection{Назначение
+программы}\label{ux43dux430ux437ux43dux430ux447ux435ux43dux438ux435-ux43fux440ux43eux433ux440ux430ux43cux43cux44b}
+
+Разрабатываемая программа предназначена для чтения текстового файла,
+предварительной обработки его содержимого и выполнения нескольких видов
+анализа. Пользователь указывает входной файл, выходной файл и язык
+обработки. По умолчанию используется русский язык, но доступен и
+английский.
+
+\begin{quote}
+Функциональные требования:
+\end{quote}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\item
+  чтение текстового файла в кодировке UTF-8;
+\item
+  проверка существования входного пути;
+\item
+  удаление HTML-разметки при обнаружении HTML-подобных тегов;
+\item
+  приведение текста к нижнему регистру;
+\item
+  замена пунктуации и цифр пробелами;
+\item
+  токенизация и фильтрация стоп-слов;
+\item
+  лемматизация с учётом выбранного языка;
+\item
+  подсчёт частот слов и сохранение результата;
+\item
+  извлечение биграмм и вывод пяти наиболее частотных сочетаний;
+\item
+  словарная оценка тональности;
+\item
+  подсчёт маркеров трёх стилей и выбор стиля с наибольшим числом
+  совпадений;
+\item
+  вычисление экспериментального показателя читаемости.
+\end{enumerate}
+
+Нефункциональные требования включают модульность, понятность командной
+строки, воспроизводимость результата и использование распространённых
+библиотек Python. Программа должна запускаться в окружении с
+установленными зависимостями и ресурсами NLTK.
+
+\subsection{Архитектура программного
+решения}\label{ux430ux440ux445ux438ux442ux435ux43aux442ux443ux440ux430-ux43fux440ux43eux433ux440ux430ux43cux43cux43dux43eux433ux43e-ux440ux435ux448ux435ux43dux438ux44f}
+
+Программа состоит из четырёх основных Python-модулей. Модуль main.py
+является точкой входа и управляет последовательностью выполнения. Модуль
+cleaner.py выполняет очистку и лемматизацию. Модуль utils.py содержит
+функции чтения, подсчёта частот, сохранения и подсчёта предложений.
+Модуль analytics.py реализует N-граммы, анализ тональности,
+классификацию стиля и показатель читаемости.
+
+\begin{quote}
+Таблица 3: Назначение программных модулей
+\end{quote}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2402}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3101}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4498}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\begin{quote}
+Модуль
+\end{quote}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\begin{quote}
+Основные функции
+\end{quote}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\begin{quote}
+Ответственность
+\end{quote}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+main.py
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+main()
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Параметры запуска, управление обработкой и вывод аналитики
+\end{quote}
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+cleaner.py
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+clean\_text(), tokenize(),
+
+lemmatize() и др.
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Очистка, фильтрация и нормализация токенов
+\end{quote}
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+utils.py
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+read\_file(), count\_frequencies() save\_results(), count\_sentences()
+\end{quote}
+\end{minipage} & Ввод-вывод и вспомога-
+
+,тельные операции \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+analytics.py
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+extract\_ngrams(), analyze\_sentiment( classify\_style(),
+calculate\_readabili
+\end{quote}
+\end{minipage} & Дополнительный анализ
+
+),текста
+
+ty() \\
+\end{longtable}
+
+\subsection{Входные и выходные
+данные}\label{ux432ux445ux43eux434ux43dux44bux435-ux438-ux432ux44bux445ux43eux434ux43dux44bux435-ux434ux430ux43dux43dux44bux435}
+
+Входом является текстовый файл UTF-8. Выходной файл содержит частоты
+токенов в виде строк «слово -- табуляция -- количество». Дополнительные
+характеристики не сохраняются в этот файл: они выводятся в консоль.
+
+Это различие важно для корректного описания интерфейса программы.
+
+\begin{quote}
+Таблица 4: Входные и выходные данные программы
+\end{quote}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2402}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3799}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3800}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\begin{quote}
+Тип
+\end{quote}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\begin{quote}
+Формат
+\end{quote}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\begin{quote}
+Содержание
+\end{quote}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Вход
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Текстовый файл UTF-
+
+8
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Исходный текст, возможно с HTML-
+
+фрагментами
+\end{quote}
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Промежуточн данные
+\end{quote}
+\end{minipage} & ыеСписок строк &
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Очищенные и лемматизированные токены
+\end{quote}
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Выходной файл
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Текст с разделителем табуляцией
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+Частоты отдельных
+
+\begin{quote}
+токенов
+\end{quote}
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Консоль
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Текстовый вывод
+\end{quote}
+\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
+\begin{quote}
+Топ биграмм, тональность, стиль и оценка читаемости
+\end{quote}
+\end{minipage} \\
+\end{longtable}
+
+\subsection{Последовательность работы
+программы}\label{ux43fux43eux441ux43bux435ux434ux43eux432ux430ux442ux435ux43bux44cux43dux43eux441ux442ux44c-ux440ux430ux431ux43eux442ux44b-ux43fux440ux43eux433ux440ux430ux43cux43cux44b}
+
+После запуска модуль main.py разбирает аргументы командной строки.
+Обязательными являются входной и выходной пути. Язык выбирается из двух
+допустимых вариантов: russian или english. Затем проверяется
+существование входного пути, читается текст, запускается функция
+clean\_text() и выполняется подсчёт частот.
+
+После сохранения частот программа строит биграммы из обработанных
+токенов. Затем рассчитываются словарная тональность, оценки маркеров
+стиля, количество предложений исходного текста и экспериментальный
+показатель читаемости. Итоговые показатели печатаются в консоль.
+
+\subsection{Параметры командной
+строки}\label{ux43fux430ux440ux430ux43cux435ux442ux440ux44b-ux43aux43eux43cux430ux43dux434ux43dux43eux439-ux441ux442ux440ux43eux43aux438}
+
+\begin{quote}
+Для взаимодействия с пользователем применяется библиотека argparse.
+\end{quote}
+
+В программе предусмотрены следующие параметры:
+
+\begin{itemize}
+\item
+  --input или -i -- путь к входному файлу; параметр обязателен;
+\item
+  --output или -o -- путь к файлу с частотами; параметр обязателен;
+\item
+  --language или -l -- язык обработки: russian или english; значение по
+  умолчанию -- russian.
+\end{itemize}
+
+Пример запуска:
+
+python main.py -\/-input input.txt -\/-output results.txt -\/-language
+russia
+
+В исходной версии программы параметр размера N-граммы пользователю не
+передаётся: в главном модуле функция extract\_ngrams() вызывается с
+фиксированным значением \emph{N} = 2. Поэтому фактически программа
+строит биграммы.
