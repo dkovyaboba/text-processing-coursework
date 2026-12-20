@@ -127,13 +127,24 @@
   \hfill\mbox{}%
 }
 
-% "Глава 1." перед названием в оглавлении
-\renewcommand{\cftchappresnum}{Глава~} % префикс
-%\renewcommand{\cftchapaftersnum}{.\ }  % точка после номера
+% Единый стиль оглавления: префикс главы, точка после номера,
+% выровненные номера и точечные лидеры до номера страницы.
+% Единый стиль оглавления: префикс главы, точка после номера,
+% выровненные номера и точечные лидеры до номера страницы.
+\renewcommand{\cftchappresnum}{Глава~}
+\renewcommand{\cftchapaftersnum}{.\\ }
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftchapfont}{\bfseries}
+\renewcommand{\cftchappagefont}{\bfseries}
+\setlength{\cftbeforechapskip}{0.65em}
+\setlength{\cftbeforesecskip}{0.15em}
+\setlength{\cftbeforesubsecskip}{0pt}
 
-% Подобрать ширину поля под "Глава 10."
+% Подобрать ширину поля под «Глава 100.»
 \newlength{\tocchaplen}
-\settowidth{\tocchaplen}{Глава~100.\ \ } % примерный максимум
+\settowidth{\tocchaplen}{Глава~100.\ \ }
 \setlength{\cftchapnumwidth}{\tocchaplen}
 
 % --- Заголовки section по центру ---
