@@ -1,6 +1,6 @@
 % Стилевой файл для оформления курсовой работы
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{timcw}[2026/12/20 v2.0 Coursework class]
+\ProvidesClass{timcw}[2026/12/20 v2.1 Coursework class]
 \LoadClass[14pt]{extreport}
 
 \RequirePackage[a4paper,left=30mm,right=10mm,top=20mm,bottom=25mm]{geometry}
@@ -14,7 +14,9 @@
 \RequirePackage{tocloft}
 
 \defaultfontfeatures{Ligatures=TeX}
-\setmainfont[Script=Cyrillic]{Arial}
+% Единый шрифт всего документа, включая кириллицу.
+\setmainfont[Script=Cyrillic]{Times New Roman}
+% Отдельная команда нужна для титульного листа; использует ту же гарнитуру.
 \newfontfamily\titlefont[Script=Cyrillic]{Times New Roman}
 \setdefaultlanguage{russian}
 \onehalfspacing
