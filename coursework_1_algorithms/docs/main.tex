@@ -1,0 +1,46 @@
+% !TEX program = xelatex
+% Сборка: xelatex main.tex (выполнить два раза для обновления оглавления)
+\documentclass{timcw}
+
+% Данные титульного листа
+\cwtopic{Разработка алгоритма и программы для предобработки и лингвистического анализа текстовых данных на Python}
+\cwcourse{2}
+\cwgroup{ДЭ-18-25}
+\cwstudent{Ковыров Денис Владимирович}
+\cwcityyear{Москва 2026}
+\cwdirection{09.03.03 Информационные системы и технологии}
+\cwprofile{Большие данные и машинное обучение}
+
+% Пакеты содержимого
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc}
+\usepackage{etoolbox}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{}
+\urlstyle{same}
+\hypersetup{hidelinks, pdfcreator={XeLaTeX}}
+\setlength{\emergencystretch}{3em}
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\begin{document}
+
+\cwtitle
+
+\setcounter{tocdepth}{2}
+\tableofcontents
+\clearpage
+
+\input{chapters/introduction}
+\input{chapters/chapter1}
+\input{chapters/chapter2}
+\input{chapters/chapter3}
+\input{chapters/chapter4}
+\input{chapters/conclusion}
+\input{chapters/references}
+\input{chapters/appendix}
+
+\end{document}
