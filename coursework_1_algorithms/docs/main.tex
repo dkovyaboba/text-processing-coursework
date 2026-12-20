@@ -2,15 +2,6 @@
 % Сборка: xelatex main.tex (выполнить два раза для обновления оглавления)
 \documentclass{timcw}
 
-% Данные титульного листа
-\cwtopic{Разработка алгоритма и программы для предобработки и лингвистического анализа текстовых данных на Python}
-\cwcourse{2}
-\cwgroup{ДЭ-18-25}
-\cwstudent{Ковыров Денис Владимирович}
-\cwcityyear{Москва 2026}
-\cwdirection{09.03.03 Информационные системы и технологии}
-\cwprofile{Большие данные и машинное обучение}
-
 % Пакеты содержимого
 \usepackage{amsmath,amssymb}
 \usepackage{xcolor}
@@ -28,7 +19,93 @@
 
 \begin{document}
 
-\cwtitle
+% Титульный лист: данные указаны непосредственно здесь,
+% чтобы их вывод не зависел от пользовательских макросов класса.
+\begin{titlepage}
+\titlefont
+\thispagestyle{empty}
+\begin{center}
+  \begin{minipage}[c]{0.12\textwidth}
+    \centering
+    \includegraphics[width=0.96\linewidth]{tim-logo.png}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.84\textwidth}
+    \scriptsize
+    \centering
+    \textbf{МИНИСТЕРСТВО СЕЛЬСКОГО ХОЗЯЙСТВА
+    РОССИЙСКОЙ ФЕДЕРАЦИИ}\\[0.2cm]
+    ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ БЮДЖЕТНОЕ
+    ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ
+    ВЫСШЕГО ОБРАЗОВАНИЯ\\[0.2cm]
+    \textbf{«РОССИЙСКИЙ ГОСУДАРСТВЕННЫЙ АГРАРНЫЙ УНИВЕРСИТЕТ --
+    МСХА имени К. А.~ТИМИРЯЗЕВА»}\\[0.2cm]
+    \textbf{(ФГБОУ ВО РГАУ -- МСХА имени К. А.~Тимирязева)}
+  \end{minipage}
+\end{center}
+
+\vspace{2mm}
+\noindent\rule{\textwidth}{0.5pt}\\[-1.4ex]
+\rule{\textwidth}{0.5pt}
+
+\begin{center}
+\small
+Институт экономики и управления\\[0.1cm]
+Кафедра статистики и кибернетики\\[0.5cm]
+Направление: 09.03.03 Информационные системы и технологии\\
+Направленность: Большие данные и машинное обучение
+\end{center}
+
+\vspace{0.6cm}
+\begin{center}
+  {\Large\bfseries КУРСОВОЙ ПРОЕКТ\par}
+  \vspace{8mm}
+  {\large на тему:\par}
+  \vspace{4mm}
+  {\large\bfseries
+  «Разработка алгоритма и программы для предобработки и
+  лингвистического анализа текстовых данных на Python»\par}
+\end{center}
+
+\vspace{0.6cm}
+\begin{flushright}
+\begin{minipage}{0.58\textwidth}
+\normalsize
+Выполнил:\\
+Студент 2 курса группы ДЭ-18-25\\
+Ковыров Денис Владимирович\\[5mm]
+
+Дата регистрации КП\\
+на кафедре: \rule{4cm}{0.4pt}\\[3mm]
+
+Допущен к защите\\[3mm]
+Руководитель:\\[3mm]
+\rule{\linewidth}{0.4pt}\\
+{\scriptsize учёная степень, учёное звание, ФИО}\\[4mm]
+
+Члены комиссии:\\[2mm]
+\rule{0.73\linewidth}{0.4pt}\hfill
+\rule{0.23\linewidth}{0.4pt}\\[-2pt]
+{\scriptsize учёная степень, учёное звание, ФИО
+\hfill подпись}\\[2mm]
+\rule{0.73\linewidth}{0.4pt}\hfill
+\rule{0.23\linewidth}{0.4pt}\\[-2pt]
+{\scriptsize учёная степень, учёное звание, ФИО
+\hfill подпись}\\[2mm]
+\rule{0.73\linewidth}{0.4pt}\hfill
+\rule{0.23\linewidth}{0.4pt}\\[-2pt]
+{\scriptsize учёная степень, учёное звание, ФИО
+\hfill подпись}\\[4mm]
+
+Оценка \hrulefill\\[3mm]
+Дата защиты \hrulefill
+\end{minipage}
+\end{flushright}
+
+\vfill
+\begin{center}
+Москва, 2026
+\end{center}
+\end{titlepage}
 
 \setcounter{tocdepth}{2}
 \tableofcontents
