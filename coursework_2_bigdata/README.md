@@ -68,7 +68,7 @@ docker compose exec spark-worker bash /workspace/spark/run_analysis.sh /workspac
 ## Проверка эквивалентности
 
 ```powershell
-python -c "import json; a=json.load(open('coursework_2_bigdata/results/python_agriculture_1mb.json',encoding='utf-8')); b=json.load(open('coursework_2_bigdata/results/spark_agriculture_1mb.json',encoding='utf-8')); keys=['token_count','unique_words','word_frequencies','ngrams','style']; [print(k, 'MATCH' if a.get(k)==b.get(k) else 'DIFFER') for k in keys]"
+python -c "import json; a=json.load(open('results/python_agriculture_1mb.json',encoding='utf-8')); b=json.load(open('results/spark_agriculture_1mb.json',encoding='utf-8')); keys=['token_count','unique_words','word_frequencies','ngrams','style']; [print(k, 'MATCH' if a.get(k)==b.get(k) else 'DIFFER') for k in keys]"
 ```
 
 Для Hadoop замените имя выходного файла на `hadoop_agriculture_1mb.json`. Реализацию нельзя считать проверенной до совпадения всех пяти полей с Python.
