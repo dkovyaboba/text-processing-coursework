@@ -107,7 +107,7 @@ def main():
 
     conf = (SparkConf().setAppName("CourseworkTextAnalysis")
             .setMaster(args.master)
-            .set("spark.driver.host", os.environ.get("SPARK_DRIVER_HOST", "benchmark"))
+            .set("spark.driver.host", os.environ.get("SPARK_DRIVER_HOST", "spark-worker"))
             .set("spark.driver.bindAddress", "0.0.0.0")
             .set("spark.executor.cores", "2")
             .set("spark.default.parallelism", str(max(args.min_partitions, 4))))
