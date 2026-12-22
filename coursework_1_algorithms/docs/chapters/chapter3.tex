@@ -20,19 +20,19 @@ def main() -\textgreater{} None:
 
 \begin{codeblock}
 parser = argparse.ArgumentParser(description="Анализ текстовых данн
-parser.add_argument("-\/-input", "-i", type=Path, required=True,
+parser.add_argument("--input", "-i", type=Path, required=True,
 \end{codeblock}
 
 help="Входной файл")
 
 \begin{codeblock}
-parser.add_argument("-\/-output", "-o", type=Path, required=True,
+parser.add_argument("--output", "-o", type=Path, required=True,
 \end{codeblock}
 
 help="Выходной файл")
 
 \begin{codeblock}
-parser.add_argument("-\/-language", "-l", default="russian",
+parser.add_argument("--language", "-l", default="russian",
 
 choices=["russian", "english"])
 
@@ -139,7 +139,7 @@ def to\_lowercase(text: str) -\textgreater{} str: return text.lower()
 def remove\_punctuation(text: str) -\textgreater{} str:
 
 \begin{codeblock}
-return re.sub(r"[\^{}a-zA-Zа-яА-ЯёЁ\ s]", " ", text)
+return re.sub(r"[\^{}a-zA-Zа-яА-ЯёЁ\s]", " ", text)
 \end{codeblock}
 
 def tokenize(text: str) -\textgreater{} List[str]:
