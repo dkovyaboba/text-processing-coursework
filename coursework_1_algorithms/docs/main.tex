@@ -21,9 +21,10 @@
 
 % Титульный лист: данные указаны непосредственно здесь,
 % чтобы их вывод не зависел от пользовательских макросов класса.
+\newgeometry{a4paper,left=25mm,right=10mm,top=10mm,bottom=10mm}
 \begin{titlepage}
 \titlefont
-\fontsize{10}{11}\selectfont
+\fontsize{9}{10}\selectfont
 \setlength{\parskip}{0pt}
 \thispagestyle{empty}
 \begin{center}
@@ -45,46 +46,50 @@
   \end{minipage}
 \end{center}
 
-\vspace{1mm}
+\vspace{0.5mm}
 \noindent\rule{\textwidth}{0.5pt}\\[-1.4ex]
 \rule{\textwidth}{0.5pt}
 
 \begin{center}
 \footnotesize
-Институт экономики и управления\\[0.1cm]
-Кафедра статистики и кибернетики\\[0.5cm]
+Институт экономики и управления\\[0.5mm]
+Кафедра статистики и кибернетики\\[2mm]
 Направление: 09.03.03 Информационные системы и технологии\\
 Направленность: Большие данные и машинное обучение
 \end{center}
 
-\vspace{0.3cm}
+\vspace{2mm}
 \begin{center}
   {\Large\bfseries КУРСОВОЙ ПРОЕКТ\par}
-  \vspace{2mm}
+  \vspace{1mm}
   {\large на тему:\par}
-  \vspace{4mm}
+  \vspace{2mm}
   {\large\bfseries
   «Разработка алгоритма и программы для предобработки и
   лингвистического анализа текстовых данных на Python»\par}
 \end{center}
 
-\vspace{0.3cm}
+\vspace{2mm}
 \begin{flushright}
 \begin{minipage}{0.58\textwidth}
-\small
+\footnotesize
 Выполнил:\\
 Студент 2 курса группы ДЭ-18-25\\
-Ковыров Денис Владимирович\\[5mm]
+Ковыров Денис Владимирович\\[2mm]
 
 Дата регистрации КП\\
-на кафедре: \rule{4cm}{0.4pt}\\[3mm]
+на кафедре: \rule{4cm}{0.4pt}\\[1mm]
 
-Допущен к защите\\[3mm]
-Руководитель:\\[3mm]
+Допущен к защите\\[1mm]
+Руководитель:\\[1mm]
 \rule{\linewidth}{0.4pt}\\
-{\scriptsize учёная степень, учёное звание, ФИО}\\[4mm]
+{\scriptsize учёная степень, учёное звание, ФИО}\\[2mm]
 
-Члены комиссии:\\[2mm]
+Члены комиссии:\\[1mm]
+\rule{0.73\linewidth}{0.4pt}\hfill
+\rule{0.23\linewidth}{0.4pt}\\[-2pt]
+{\scriptsize учёная степень, учёное звание, ФИО
+\hfill подпись}\\[1mm]
 \rule{0.73\linewidth}{0.4pt}\hfill
 \rule{0.23\linewidth}{0.4pt}\\[-2pt]
 {\scriptsize учёная степень, учёное звание, ФИО
@@ -93,21 +98,18 @@
 \rule{0.23\linewidth}{0.4pt}\\[-2pt]
 {\scriptsize учёная степень, учёное звание, ФИО
 \hfill подпись}\\[2mm]
-\rule{0.73\linewidth}{0.4pt}\hfill
-\rule{0.23\linewidth}{0.4pt}\\[-2pt]
-{\scriptsize учёная степень, учёное звание, ФИО
-\hfill подпись}\\[4mm]
 
-Оценка \hrulefill\\[3mm]
+Оценка \hrulefill\\[1mm]
 Дата защиты \hrulefill
 \end{minipage}
 \end{flushright}
 
-\vfill
+\vspace{2mm}
 \begin{center}
 Москва, 2026
 \end{center}
 \end{titlepage}
+\restoregeometry
 
 \setcounter{tocdepth}{2}
 \tableofcontents
