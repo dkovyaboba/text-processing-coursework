@@ -4,7 +4,7 @@ set -euo pipefail
 INPUT_HOST="${1:?Usage: run.sh <input-file> [hdfs-input-dir] [hdfs-output-dir]}"
 HDFS_INPUT="${2:-/coursework/input}"
 HDFS_OUTPUT="${3:-/coursework/output}"
-STREAMING_JAR="$(find /opt/hadoop/share/hadoop/tools/lib -name 'hadoop-streaming*.jar' -print -quit)"
+STREAMING_JAR="$(find /opt -path "*/share/hadoop/tools/lib/hadoop-streaming*.jar" -name 'hadoop-streaming*.jar' -print -quit)"
 
 if [[ -z "${STREAMING_JAR}" ]]; then
   echo "Hadoop Streaming JAR was not found." >&2
