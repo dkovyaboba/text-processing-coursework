@@ -12,6 +12,7 @@ services:
       HDFS_CONF_dfs_replication: "1"
     volumes:
       - hadoop_namenode:/hadoop/dfs/name
+      - ./:/workspace
     networks: [bigdata]
 
   datanode:
@@ -49,6 +50,8 @@ services:
     environment:
       SPARK_WORKER_CORES: "2"
       SPARK_WORKER_MEMORY: 2g
+    volumes:
+      - ./:/workspace:ro
     networks: [bigdata]
 
   benchmark:
