@@ -55,7 +55,7 @@ services:
       - spark://spark-master:7077
     depends_on: [spark-master]
     volumes:
-      - ./:/workspace:ro
+      - ./:/workspace
     networks: [bigdata]
 
   benchmark:
