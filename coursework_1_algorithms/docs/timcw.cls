@@ -13,7 +13,7 @@
 \RequirePackage{titlesec}
 \RequirePackage{tocloft}
 \RequirePackage{enumitem}
-\RequirePackage{fancyvrb}
+\RequirePackage{fvextra}
 \RequirePackage{needspace}
 
 \defaultfontfeatures{Ligatures=TeX}
@@ -33,6 +33,8 @@
   fontsize=\small, numbers=left, numbersep=6pt, frame=single,
   framesep=3mm, breaklines=true, breaksymbolleft={},
   commandchars=\\\\\{\}}
+
+\DefineVerbatimEnvironment{codeblock}{Verbatim}{fontsize=\small, breaklines, frame=single, numbers=left, numbersep=6pt}
 
 % Нумерация разделов без фиктивного нулевого уровня.
 \renewcommand\thesection{\thechapter.\arabic{section}}
