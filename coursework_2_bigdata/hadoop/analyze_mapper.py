@@ -24,6 +24,10 @@ def main():
             phrase = phrase.casefold().replace("’", "'")
             phrases.append((style, phrase, tuple(phrase.split())))
 
+    phrases_by_last = {}
+    for item in phrases:
+        phrases_by_last.setdefault(item[2][-1], []).append(item)
+
     history = deque(maxlen=max([3] + [len(p[2]) for p in phrases]))
     next_start = {}
     token_index = 0
@@ -51,7 +55,7 @@ def main():
                 add("N3", " ".join(recent[-3:]), idx - 2)
             for style, marker in singles.get(token, []):
                 add("S|" + style, marker, -1)
-            for style, marker, pattern in phrases:
+            for style, marker, pattern in phrases_by_last.get(token, []):
                 size = len(pattern)
                 if len(recent) >= size and recent[-size:] == pattern:
                     start = idx - size + 1
