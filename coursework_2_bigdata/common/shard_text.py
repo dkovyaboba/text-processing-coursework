@@ -79,7 +79,7 @@ def main():
     parser.add_argument("input")
     parser.add_argument("output_dir")
     parser.add_argument("--lexicons", default="common/style_lexicons.json")
-    parser.add_argument("--shard-tokens", type=int, default=100000)
+    parser.add_argument("--shard-tokens", type=int, default=500000)
     args = parser.parse_args()
     print(json.dumps(write_shards(
         args.input, args.output_dir, args.lexicons, args.shard_tokens
