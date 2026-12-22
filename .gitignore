@@ -1,1 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
 
+# Local benchmark inputs and generated outputs
+coursework_2_bigdata/data/agriculture_*.txt
+coursework_2_bigdata/results/
+coursework_2_bigdata/check_mapper.py
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
