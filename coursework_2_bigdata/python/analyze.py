@@ -5,6 +5,10 @@ import argparse
 import json
 import time
 from pathlib import Path
+import sys
+
+# Make the repository root importable when this file is executed as a script.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common.text_analysis import analyze_file
 
 def main() -> None:
