@@ -11,9 +11,11 @@ def main():
     if args.top_k < 1:
         raise SystemExit("--top-k must be >= 1")
 
+    with open("style_lexicons.json", encoding="utf-8") as stream:
+        lexicons = json.load(stream)
     top = {"W": [], "N2": [], "N3": []}
     unique_words = token_count = 0
-    style_counts = defaultdict(dict)
+    style_counts = {style: {} for style in lexicons["styles"]}
     current_key, current_count, current_first = None, 0, None
 
     def keep_top(kind, value, count, first_idx):
@@ -69,9 +71,12 @@ def main():
 
     ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)
     label = "undetermined"
-    if ranked and ranked[0][1] >= 0.5:
+    decision = lexicons.get("decision", {})
+    minimum = decision.get("minimum_matches_per_1000_tokens", 0.5)
+    margin = decision.get("minimum_lead_per_1000_tokens", 0.25)
+    if ranked and ranked[0][1] >= minimum:
         second = ranked[1][1] if len(ranked) > 1 else 0
-        if ranked[0][1] - second >= 0.25:
+        if ranked[0][1] - second >= margin:
             label = ranked[0][0]
 
     result = {
