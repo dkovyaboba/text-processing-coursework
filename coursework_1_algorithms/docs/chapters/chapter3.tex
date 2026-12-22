@@ -1,6 +1,6 @@
 \chapter{Реализация программных модулей}
 
-\subsection{Модуль
+\section{Модуль
 main.py}\label{ux43cux43eux434ux443ux43bux44c-main.py}
 
 Модуль main.py координирует работу остальных частей проекта. Сначала
@@ -18,47 +18,47 @@ main.py}\label{ux43cux43eux434ux443ux43bux44c-main.py}
 
 def main() -\textgreater{} None:
 
-\begin{quote}
+\begin{codeblock}
 parser = argparse.ArgumentParser(description="Анализ текстовых данн
-parser.add\_argument("-\/-input", "-i", type=Path, required=True,
-\end{quote}
+parser.add_argument("-\/-input", "-i", type=Path, required=True,
+\end{codeblock}
 
 help="Входной файл")
 
-\begin{quote}
-parser.add\_argument("-\/-output", "-o", type=Path, required=True,
-\end{quote}
+\begin{codeblock}
+parser.add_argument("-\/-output", "-o", type=Path, required=True,
+\end{codeblock}
 
 help="Выходной файл")
 
-\begin{quote}
-parser.add\_argument("-\/-language", "-l", default="russian",
+\begin{codeblock}
+parser.add_argument("-\/-language", "-l", default="russian",
 
 choices=["russian", "english"])
 
-args = parser.parse\_args()
+args = parser.parse_args()
 
 if not args.input.exists():
 
-print(f"[ERROR] Файл не найден: \{args.input\}", file=sys.stderr)
+print(f"[ERROR] Файл не найден: {args.input}", file=sys.stderr)
 sys.exit(1)
 
-raw\_text = read\_file(args.input)
+raw_text = read_file(args.input)
 
-tokens = clean\_text(raw\_text, language=args.language) frequencies =
-count\_frequencies(tokens) save\_results(frequencies, args.output)
+tokens = clean_text(raw_text, language=args.language) frequencies =
+count_frequencies(tokens) save_results(frequencies, args.output)
 
-bigrams = extract\_ngrams(tokens, n=2)
+bigrams = extract_ngrams(tokens, n=2)
 
-bigram\_freqs = count\_frequencies([" ".join(bg) for bg in bigrams])
-sentiment = analyze\_sentiment(tokens) style\_scores =
-classify\_style(tokens)
+bigram_freqs = count_frequencies([" ".join(bg) for bg in bigrams])
+sentiment = analyze_sentiment(tokens) style_scores =
+classify_style(tokens)
 
-predicted\_style = max(style\_scores, key=style\_scores.get)
-sentences\_count = count\_sentences(raw\_text)
+predicted_style = max(style_scores, key=style_scores.get)
+sentences_count = count_sentences(raw_text)
 
-readability = calculate\_readability(tokens, sentences\_count)
-\end{quote}
+readability = calculate_readability(tokens, sentences_count)
+\end{codeblock}
 
 В полном файле после этой последовательности располагается
 форматированный вывод результатов в консоль. Проверка exists()
@@ -66,7 +66,7 @@ readability = calculate\_readability(tokens, sentences\_count)
 обычным файлом. Для повышения надёжности целесообразно использовать
 is\_file() и обрабатывать исключения чтения.
 
-\subsection{Модуль
+\section{Модуль
 cleaner.py}\label{ux43cux43eux434ux443ux43bux44c-cleaner.py}
 
 Модуль cleaner.py содержит основной конвейер предобработки. В начале
@@ -75,7 +75,7 @@ BeautifulSoup и инструменты NLTK. Морфологический а�
 языка и английский лемматизатор создаются один раз на уровне модуля. Это
 позволяет не инициализировать их при каждом вызове функции.
 
-\subsubsection{Загрузка стоп-слов и
+\subsection{Загрузка стоп-слов и
 кэширование}\label{ux437ux430ux433ux440ux443ux437ux43aux430-ux441ux442ux43eux43f-ux441ux43bux43eux432-ux438-ux43aux44dux448ux438ux440ux43eux432ux430ux43dux438ux435}
 
 Функция \_get\_stopwords(language) загружает стоп-слова NLTK для
@@ -91,7 +91,7 @@ LookupError. В файле зависимостей перечислена би�
 сами языковые корпуса автоматически не устанавливаются командой pip
 install.
 
-\subsubsection{Удаление
+\subsection{Удаление
 HTML}\label{ux443ux434ux430ux43bux435ux43dux438ux435-html}
 
 Перед созданием BeautifulSoup регулярное выражение \_HTML\_TAG\_RE
@@ -105,20 +105,20 @@ re.compile(r"\textless[a-zA-Z/][\^{}\textgreater]*\textgreater")
 
 def remove\_html\_tags(text: Optional[str]) -\textgreater{} str:
 
-\begin{quote}
+\begin{codeblock}
 if text is None or not isinstance(text, str):
 
 return ""
 
-if not \_HTML\_TAG\_RE.search(text):
+if not _HTML_TAG_RE.search(text):
 
 return text
 
 soup = BeautifulSoup(text, "html.parser") return
-soup.get\_text(separator=" ")
-\end{quote}
+soup.get_text(separator=" ")
+\end{codeblock}
 
-\subsubsection{Нормализация и
+\subsection{Нормализация и
 очистка}\label{ux43dux43eux440ux43cux430ux43bux438ux437ux430ux446ux438ux44f-ux438-ux43eux447ux438ux441ux442ux43aux430}
 
 Функция to\_lowercase() приводит текст к нижнему регистру. Функция
@@ -138,47 +138,47 @@ def to\_lowercase(text: str) -\textgreater{} str: return text.lower()
 
 def remove\_punctuation(text: str) -\textgreater{} str:
 
-\begin{quote}
-return re.sub(r"[\^{}a-zA-Zа-яА-ЯёЁ\textbackslash s]", " ", text)
-\end{quote}
+\begin{codeblock}
+return re.sub(r"[\^{}a-zA-Zа-яА-ЯёЁ\ s]", " ", text)
+\end{codeblock}
 
 def tokenize(text: str) -\textgreater{} List[str]:
 
-\begin{quote}
+\begin{codeblock}
 return text.split()
-\end{quote}
+\end{codeblock}
 
-\subsubsection{Фильтрация и
+\subsection{Фильтрация и
 лемматизация}\label{ux444ux438ux43bux44cux442ux440ux430ux446ux438ux44f-ux438-ux43bux435ux43cux43cux430ux442ux438ux437ux430ux446ux438ux44f}
 
 Функция remove\_stopwords() исключает токены, которые входят в множество
 стоп-слов. Функция lemmatize() выбирает инструмент в зависимости от
-языка. Для русского языка используется первый результат MorphAnalyzer а
+языка. Для русского языка используется первый результат MorphAnalyzer [8] а
 для английского -- WordNetLemmatizer.lemmatize() без указания части
 речи.
 
 def remove\_stopwords(tokens: List[str], language: str = "russian")
 -\textgreater{} L stop\_words = \_get\_stopwords(language)
 
-\begin{quote}
-return [token for token in tokens if token not in stop\_words]
-\end{quote}
+\begin{codeblock}
+return [token for token in tokens if token not in stop_words]
+\end{codeblock}
 
 def lemmatize(tokens: List[str], language: str = "russian")
 -\textgreater{} List[str if language == "russian": return
 [\_MORPH\_RU.parse(token)[0].normal\_form for token in toke
 
-\begin{quote}
+\begin{codeblock}
 elif language == "english":
 
-return [\_LEMMATIZER\_EN.lemmatize(token) for token in tokens]
+return [_LEMMATIZER_EN.lemmatize(token) for token in tokens]
 
 else:
 
-raise ValueError(f"Unsupported language: \{language\}")
-\end{quote}
+raise ValueError(f"Unsupported language: {language}")
+\end{codeblock}
 
-\subsubsection{Полный
+\subsection{Полный
 конвейер}\label{ux43fux43eux43bux43dux44bux439-ux43aux43eux43dux432ux435ux439ux435ux440}
 
 Функция clean\_text() объединяет все операции. Она проверяет тип входных
@@ -190,14 +190,14 @@ def clean\_text(raw\_text: Optional[str], language: str = "russian")
 -\textgreater{} L if raw\_text is None or not isinstance(raw\_text,
 str):
 
-\begin{quote}
-return [] text = remove\_html\_tags(raw\_text) text =
-to\_lowercase(text) text = remove\_punctuation(text) tokens =
+\begin{codeblock}
+return [] text = remove_html_tags(raw_text) text =
+to_lowercase(text) text = remove_punctuation(text) tokens =
 tokenize(text)
 
-tokens = remove\_stopwords(tokens, language=language) tokens =
+tokens = remove_stopwords(tokens, language=language) tokens =
 lemmatize(tokens, language=language) return tokens
-\end{quote}
+\end{codeblock}
 
 Порядок операций имеет значение. Фильтрация стоп-слов выполняется до
 лемматизации. Поэтому если словоформа не совпадает с формой в списке
@@ -205,7 +205,7 @@ lemmatize(tokens, language=language) return tokens
 Альтернативный вариант -- лемматизировать слова перед фильтрацией,
 предварительно приведя список стоп-слов к нормальным формам.
 
-\subsection{Модуль
+\section{Модуль
 utils.py}\label{ux43cux43eux434ux443ux43bux44c-utils.py}
 
 Модуль utils.py содержит вспомогательные операции. Функция read\_file(
@@ -218,28 +218,28 @@ save\_results() создаёт родительский каталог выхо�
 
 def read\_file(filepath: Path) -\textgreater{} str:
 
-\begin{quote}
+\begin{codeblock}
 with open(filepath, "r", encoding="utf-8") as f:
 
 return f.read()
-\end{quote}
+\end{codeblock}
 
 def count\_frequencies(tokens: List[str]) -\textgreater{}
 List[Tuple[str, int]]:
 
-\begin{quote}
-counter = Counter(tokens) return counter.most\_common()
-\end{quote}
+\begin{codeblock}
+counter = Counter(tokens) return counter.most_common()
+\end{codeblock}
 
 def save\_results(results: List[Tuple[str, int]], filepath:
 Path) -\textgreater{} Non filepath.parent.mkdir(parents=True,
 exist\_ok=True) with open(filepath, "w", encoding="utf-8") as f:
 
-\begin{quote}
+\begin{codeblock}
 for word, freq in results:
 
-f.write(f"\{word\}\textbackslash t\{freq\}\textbackslash n")
-\end{quote}
+f.write(f"{word}\ t{freq}\ n")
+\end{codeblock}
 
 Функция count\_sentences() считает последовательности знаков точки,
 восклицательного и вопросительного знаков с помощью регулярного
@@ -247,14 +247,14 @@ f.write(f"\{word\}\textbackslash t\{freq\}\textbackslash n")
 упрощённый способ оценки числа предложений: сокращения, инициалы,
 многоточия и десятичные числа могут влиять на результат.
 
-\subsection{Модуль
+\section{Модуль
 analytics.py}\label{ux43cux43eux434ux443ux43bux44c-analytics.py}
 
 Модуль analytics.py реализует четыре аналитические функции. В нём заданы
 словари положительных и отрицательных слов, а также множества маркеров
 трёх стилей.
 
-\subsubsection{Извлечение
+\subsection{Извлечение
 N-грамм}\label{ux438ux437ux432ux43bux435ux447ux435ux43dux438ux435-n-ux433ux440ux430ux43cux43c}
 
 Функция extract\_ngrams(tokens, n) принимает список токенов и размер
@@ -265,14 +265,14 @@ N-грамм}\label{ux438ux437ux432ux43bux435ux447ux435ux43dux438ux435-n-ux433ux
 def extract\_ngrams(tokens: List[str], n: int) -\textgreater{}
 List[Tuple[str, ...]]:
 
-\begin{quote}
-if n \textless= 0 or len(tokens) \textless{} n:
+\begin{codeblock}
+if n <= 0 or len(tokens) <{} n:
 
 return []
 
 return [tuple(tokens[i:i+n]) for i in range(len(tokens) - n +
 1)]
-\end{quote}
+\end{codeblock}
 
 В main.py эта функция вызывается с \emph{n}= 2, то есть программа строит
 биграммы. Для списка из \emph{m} токенов формируется не более \emph{m}−1
@@ -280,7 +280,7 @@ return [tuple(tokens[i:i+n]) for i in range(len(tokens) - n +
 элементы, поэтому оценка времени составляет \emph{O}(\emph{mn}). Для
 фиксированного \emph{n}= 2 это линейная зависимость от числа токенов.
 
-\subsubsection{Анализ
+\subsection{Анализ
 тональности}\label{ux430ux43dux430ux43bux438ux437-ux442ux43eux43dux430ux43bux44cux43dux43eux441ux442ux438}
 
 Функция analyze\_sentiment() проходит по списку токенов и подсчитывает
@@ -292,26 +292,26 @@ return [tuple(tokens[i:i+n]) for i in range(len(tokens) - n +
 def analyze\_sentiment(tokens: List[str]) -\textgreater{}
 Dict[str, float]:
 
-\begin{quote}
-pos\_count = sum(1 for token in tokens if token in POSITIVE\_WORDS)
-neg\_count = sum(1 for token in tokens if token in NEGATIVE\_WORDS)
+\begin{codeblock}
+pos_count = sum(1 for token in tokens if token in POSITIVE_WORDS)
+neg_count = sum(1 for token in tokens if token in NEGATIVE_WORDS)
 total = len(tokens) if total == 0:
 
-return \{"positive": 0, "negative": 0, "score": 0.0\}
+return {"positive": 0, "negative": 0, "score": 0.0}
 
-score = (pos\_count - neg\_count) / total
+score = (pos_count - neg_count) / total
 
-return \{"positive": pos\_count, "negative": neg\_count,
+return {"positive": pos_count, "negative": neg_count,
 
-"score": round(score, 3)\}
-\end{quote}
+"score": round(score, 3)}
+\end{codeblock}
 
 Поскольку на вход подаются лемматизированные токены, элементы словарей
 должны быть записаны в соответствующих нормальных формах. Словарь
 содержит небольшой фиксированный набор слов, поэтому метод не
 обнаруживает все возможные эмоциональные выражения.
 
-\subsubsection{Классификация
+\subsection{Классификация
 стиля}\label{ux43aux43bux430ux441ux441ux438ux444ux438ux43aux430ux446ux438ux44f-ux441ux442ux438ux43bux44f}
 
 Функция classify\_style() создаёт словарь счётчиков и для каждого токена
@@ -322,24 +322,24 @@ return \{"positive": pos\_count, "negative": neg\_count,
 def classify\_style(tokens: List[str]) -\textgreater{} Dict[str,
 int]:
 
-\begin{quote}
-scores = \{style: 0 for style in STYLE\_MARKERS\} for token in tokens:
+\begin{codeblock}
+scores = {style: 0 for style in STYLE_MARKERS} for token in tokens:
 
-for style, markers in STYLE\_MARKERS.items():
+for style, markers in STYLE_MARKERS.items():
 
 if token in markers:
 
 scores[style] += 1
 
 return scores
-\end{quote}
+\end{codeblock}
 
 Сложность алгоритма зависит от количества токенов и числа стилевых
 групп. Если число групп фиксировано, обработка линейна по количеству
 токенов. Для улучшения классификации необходимо согласовать маркеры с
 леммами и расширить словари.
 
-\subsubsection{Расчёт экспериментального показателя
+\subsection{Расчёт экспериментального показателя
 читаемости}\label{ux440ux430ux441ux447ux451ux442-ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux43eux433ux43e-ux43fux43eux43aux430ux437ux430ux442ux435ux43bux44f-ux447ux438ux442ux430ux435ux43cux43eux441ux442ux438}
 
 Функция calculate\_readability() вычисляет среднюю длину слова в
