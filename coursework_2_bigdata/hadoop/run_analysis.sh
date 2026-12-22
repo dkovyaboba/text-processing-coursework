@@ -27,6 +27,11 @@ python3 /workspace/common/shard_text.py "${INPUT_HOST}" "${SHARD_DIR}" \
   >/tmp/hadoop-sharding.json
 PREP_END="$(date +%s%N)"
 SHARD_COUNT="$(find "${SHARD_DIR}" -type f -name 'part-*.txt' | wc -l | tr -d ' ')"
+if [[ "${SHARD_COUNT}" -lt 1 ]]; then
+  echo "Sharding produced no part-*.txt files. Check the input, tokenizer and shard preparation log: /tmp/hadoop-sharding.json" >&2
+  cat /tmp/hadoop-sharding.json >&2 || true
+  exit 1
+fi
 
 UPLOAD_START="$(date +%s%N)"
 hdfs dfs -rm -r -f "${HDFS_INPUT}" >/dev/null 2>&1 || true
