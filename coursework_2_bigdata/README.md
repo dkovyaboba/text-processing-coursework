@@ -22,7 +22,8 @@
 coursework_2_bigdata/
 ├── docker-compose.yml
 ├── requirements.txt
-├── data/                       # реальные UTF-8 тексты корпуса
+├── data/                       # локальные реальные UTF-8 тексты (необязательно коммитить большие файлы)
+├── datasets/                   # сведения об источниках и лицензиях корпуса
 ├── common/
 │   ├── text_analysis.py        # общие правила токенизации и анализа
 │   └── style_lexicons.json     # единые словари стилевых маркеров
@@ -64,7 +65,7 @@ docker compose ps
 
 ## Эталонный анализ Python
 
-Из каталога coursework_2_bigdata:
+Из каталога coursework_2_bigdata (внутри контейнера рабочий каталог уже /workspace):
 
 ```powershell
 docker compose exec benchmark python python/analyze.py data/agriculture_1mb.txt --output results/python_agriculture_1mb.json
