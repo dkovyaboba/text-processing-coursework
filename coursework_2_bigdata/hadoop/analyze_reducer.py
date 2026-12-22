@@ -16,6 +16,7 @@ def main():
     unique_words = token_count = 0
     style_counts = {style: {} for style in lexicons["styles"]}
     current_key, current_count, current_first = None, 0, None
+    phrase_last_end = {}
 
     def keep_top(kind, value, count, first_idx):
         heap = top[kind]
@@ -39,6 +40,14 @@ def main():
         elif key.startswith("S|"):
             _, style, marker = key.split("|", 2)
             style_counts[style][marker] = count
+        elif key.startswith("P|"):
+            _, style, marker, offset_text = key.split("|", 3)
+            offset = int(offset_text)
+            state = (style, marker)
+            last_end = phrase_last_end.get(state, 0)
+            if offset >= last_end:
+                style_counts[style][marker] = style_counts[style].get(marker, 0) + count
+                phrase_last_end[state] = offset + len(marker)
 
     for line in sys.stdin:
         line = line.rstrip("\n")
