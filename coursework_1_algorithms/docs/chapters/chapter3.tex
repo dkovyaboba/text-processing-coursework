@@ -184,7 +184,7 @@ raise ValueError(f"Unsupported language: {language}")
 Функция clean\_text() объединяет все операции. Она проверяет тип входных
 данных, удаляет HTML при наличии тегов, приводит текст к нижнему
 регистру, очищает пунктуацию, токенизирует, удаляет стоп-слова и
-выполняет лемматизацию.
+выполняет лемматизацию. Влияние токенизации и нормализации на последующий анализ отдельно исследовалось в работе [6].
 
 def clean\_text(raw\_text: Optional[str], language: str = "russian")
 -\textgreater{} L if raw\_text is None or not isinstance(raw\_text,
