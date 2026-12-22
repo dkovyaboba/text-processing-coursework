@@ -29,11 +29,6 @@
   before=\setstretch{1}, after=\setstretch{1}}
 
 % Нумерованные листинги исходного кода.
-\DefineVerbatimEnvironment{codeblock}{Verbatim}{
-  fontsize=\small, numbers=left, numbersep=6pt, frame=single,
-  framesep=3mm, breaklines=true, breaksymbolleft={},
-  commandchars=\\\\\{\}}
-
 \DefineVerbatimEnvironment{codeblock}{Verbatim}{fontsize=\small, breaklines, frame=single, numbers=left, numbersep=6pt}
 
 % Нумерация разделов без фиктивного нулевого уровня.
