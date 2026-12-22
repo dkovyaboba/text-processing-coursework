@@ -16,7 +16,7 @@
 coursework_2_bigdata/
 ├── docker-compose.yml
 ├── requirements.txt
-├── data/generate.py
+├── data/                 # сюда поместить реальные .txt-файлы
 ├── python/wordcount.py
 ├── hadoop/mapper.py
 ├── hadoop/reducer.py
@@ -37,30 +37,22 @@ docker compose up -d
 - Hadoop NameNode: http://localhost:9870
 - Spark Master: http://localhost:8080
 
-Сгенерировать входные файлы размером 1, 10 и 100 MiB:
+## Подготовка реального датасета
 
-```bash
-docker compose exec benchmark python data/generate.py
-```
-
-Или задать размеры явно:
-
-```bash
-docker compose exec benchmark python data/generate.py --megabytes 1 5 20 100
-```
+Помести реальные UTF-8 текстовые файлы в каталог `data/`. Для экспериментов используй одинаковую тему и формируй вложенные по размеру наборы: `agriculture_1mb.txt`, `agriculture_10mb.txt`, `agriculture_100mb.txt`. Каждый файл должен содержать исходный текст без искусственной генерации; большие версии можно получить объединением разных документов из одного корпуса. Не добавляй один и тот же документ повторно только ради увеличения размера.
 
 ## Запуск Word Count
 
 **Python:**
 
 ```bash
-docker compose exec benchmark python python/wordcount.py data/generated/text_1mb.txt
+docker compose exec benchmark python python/wordcount.py data/agriculture_1mb.txt
 ```
 
 **Hadoop Streaming:**
 
 ```bash
-docker compose exec namenode bash /workspace/hadoop/run.sh /workspace/data/generated/text_1mb.txt
+docker compose exec namenode bash /workspace/hadoop/run.sh /workspace/data/agriculture_1mb.txt
 ```
 
 **Spark:**
