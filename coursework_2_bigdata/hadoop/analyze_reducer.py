@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Hadoop Streaming reducer producing the Python reference JSON schema."""
-from __future__ import annotations
 import argparse, heapq, json, sys
 from collections import defaultdict
 
