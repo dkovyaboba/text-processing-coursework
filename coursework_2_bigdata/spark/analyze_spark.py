@@ -109,7 +109,7 @@ def main():
             .set("spark.driver.host", os.environ.get("SPARK_DRIVER_HOST", "benchmark"))
             .set("spark.driver.bindAddress", "0.0.0.0")
             .set("spark.executor.cores", "2")
-            .set("spark.default.parallelism", str(max(args.min_partitions, shard_info["shard_count"]))))
+            .set("spark.default.parallelism", str(max(args.min_partitions, 4))))
     started = time.perf_counter()
     sc = SparkContext(conf=conf)
     sc.setLogLevel("WARN")
