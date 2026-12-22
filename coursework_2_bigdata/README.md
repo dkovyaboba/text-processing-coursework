@@ -58,7 +58,7 @@ docker compose exec namenode bash /workspace/hadoop/run.sh /workspace/data/agric
 **Spark:**
 
 ```bash
-docker compose exec benchmark python spark/wordcount.py /workspace/data/generated/text_1mb.txt
+docker compose exec benchmark python spark/wordcount.py /workspace/data/agriculture_1mb.txt
 ```
 
 Повторить команды для каждого размера файла. Результаты каждого запуска следует сохранять в `results/`.
