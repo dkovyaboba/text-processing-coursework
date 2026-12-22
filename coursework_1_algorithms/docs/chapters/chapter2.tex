@@ -57,82 +57,22 @@ cleaner.py выполняет очистку и лемматизацию. Мод
 Модуль analytics.py реализует N-граммы, анализ тональности,
 классификацию стиля и показатель читаемости.
 
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2402}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3101}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4498}}@{}}
+\begin{longtable}{p{0.18\textwidth} p{0.30\textwidth} p{0.42\textwidth}}
 \caption{Назначение программных модулей}\\
-\\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-\begin{quote}
-Модуль
-\end{quote}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\begin{quote}
-Основные функции
-\end{quote}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\begin{quote}
-Ответственность
-\end{quote}
-\end{minipage} \\
-\midrule\noalign{}
+\toprule
+Модуль & Основные функции & Ответственность \\
+\midrule
+\endfirsthead
+\toprule
+Модуль & Основные функции & Ответственность \\
+\midrule
 \endhead
-\bottomrule\noalign{}
+\bottomrule
 \endlastfoot
-\begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-main.py
-\end{quote}
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-main()
-\end{quote}
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-Параметры запуска, управление обработкой и вывод аналитики
-\end{quote}
-\end{minipage} \\
-\begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-cleaner.py
-\end{quote}
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-clean\_text(), tokenize(),
-
-lemmatize() и др.
-\end{quote}
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-Очистка, фильтрация и нормализация токенов
-\end{quote}
-\end{minipage} \\
-\begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-utils.py
-\end{quote}
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-read\_file(), count\_frequencies() save\_results(), count\_sentences()
-\end{quote}
-\end{minipage} & Ввод-вывод и вспомога-
-
-,тельные операции \\
-\begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-analytics.py
-\end{quote}
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-extract\_ngrams(), analyze\_sentiment( classify\_style(),
-calculate\_readabili
-\end{quote}
-\end{minipage} & Дополнительный анализ
-
-),текста
-
-ty() \\
+\texttt{main.py} & \texttt{main()} & Параметры запуска, управление обработкой и вывод аналитики \\
+\texttt{cleaner.py} & \texttt{clean\_text()}, \texttt{tokenize()}, \texttt{lemmatize()} и др. & Очистка, фильтрация и нормализация токенов \\
+\texttt{utils.py} & \texttt{read\_file()}, \texttt{count\_frequencies()}, \texttt{save\_results()}, \texttt{count\_sentences()} & Ввод-вывод и вспомогательные операции \\
+\texttt{analytics.py} & \texttt{extract\_ngrams()}, \texttt{analyze\_sentiment()}, \texttt{classify\_style()}, \texttt{calculate\_readability()} & Дополнительный анализ текста \\
 \end{longtable}
 
 \section{Входные и выходные
@@ -144,84 +84,22 @@ ty() \\
 
 Это различие важно для корректного описания интерфейса программы.
 
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2402}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3799}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3800}}@{}}
+\begin{longtable}{p{0.18\textwidth} p{0.30\textwidth} p{0.42\textwidth}}
 \caption{Входные и выходные данные программы}\\
-\\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-\begin{quote}
-Тип
-\end{quote}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\begin{quote}
-Формат
-\end{quote}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\begin{quote}
-Содержание
-\end{quote}
-\end{minipage} \\
-\midrule\noalign{}
+\toprule
+Тип & Формат & Содержание \\
+\midrule
+\endfirsthead
+\toprule
+Тип & Формат & Содержание \\
+\midrule
 \endhead
-\bottomrule\noalign{}
+\bottomrule
 \endlastfoot
-\begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-Вход
-\end{quote}
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-Текстовый файл UTF-
-
-8
-\end{quote}
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-Исходный текст, возможно с HTML-
-
-фрагментами
-\end{quote}
-\end{minipage} \\
-\begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-Промежуточн данные
-\end{quote}
-\end{minipage} & ыеСписок строк &
-\begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-Очищенные и лемматизированные токены
-\end{quote}
-\end{minipage} \\
-\begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-Выходной файл
-\end{quote}
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-Текст с разделителем табуляцией
-\end{quote}
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-Частоты отдельных
-
-\begin{quote}
-токенов
-\end{quote}
-\end{minipage} \\
-\begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-Консоль
-\end{quote}
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-Текстовый вывод
-\end{quote}
-\end{minipage} & \begin{minipage}[t]{\linewidth}\raggedright
-\begin{quote}
-Топ биграмм, тональность, стиль и оценка читаемости
-\end{quote}
-\end{minipage} \\
+Вход & Текстовый файл UTF-8 & Исходный текст, возможно с HTML-фрагментами \\
+Промежуточные данные & Список строк & Очищенные и лемматизированные токены \\
+Выходной файл & Текст с разделителем табуляцией & Частоты отдельных токенов \\
+Консоль & Текстовый вывод & Топ биграмм, тональность, стиль и оценка читаемости \\
 \end{longtable}
 
 \section{Последовательность работы
