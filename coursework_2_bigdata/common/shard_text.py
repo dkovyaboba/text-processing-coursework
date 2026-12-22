@@ -32,14 +32,16 @@ def write_shards(input_path, output_dir, lexicon_path, shard_tokens=100000):
 
     buffer = []
     global_start = 0
+    global_char_start = 0
     shard_number = 0
 
-    def write_one(owned_count, tokens, start_index, number):
+    def write_one(owned_count, tokens, start_index, char_start, number):
         name = "part-{0:06d}.txt".format(number)
         path = os.path.join(output_dir, name)
         metadata = {
             "owned_tokens": owned_count,
             "global_start": start_index,
+            "global_char_start": char_start,
             "lookahead_tokens": len(tokens) - owned_count
         }
         with open(path, "w", encoding="utf-8", newline="\n") as target:
@@ -53,14 +55,16 @@ def write_shards(input_path, output_dir, lexicon_path, shard_tokens=100000):
                 if len(buffer) >= shard_tokens + lookahead:
                     owned = buffer[:shard_tokens]
                     context = buffer[shard_tokens:shard_tokens + lookahead]
-                    write_one(len(owned), owned + context, global_start, shard_number)
+                    write_one(len(owned), owned + context, global_start, global_char_start, shard_number)
                     buffer = buffer[shard_tokens:]
                     global_start += len(owned)
+                    global_char_start += sum(len(token) for token in owned) + len(owned)
                     shard_number += 1
 
     if buffer:
-        write_one(len(buffer), buffer, global_start, shard_number)
+        write_one(len(buffer), buffer, global_start, global_char_start, shard_number)
         global_start += len(buffer)
+        global_char_start += sum(len(token) for token in buffer) + len(buffer)
         shard_number += 1
 
     return {
