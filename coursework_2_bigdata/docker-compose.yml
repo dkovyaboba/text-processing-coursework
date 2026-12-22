@@ -45,6 +45,7 @@ services:
   spark-worker:
     image: apache/spark:3.5.1
     container_name: bigdata-spark-worker
+    user: "0:0"
     command:
       - /opt/spark/bin/spark-class
       - org.apache.spark.deploy.worker.Worker
