@@ -4,29 +4,26 @@
 
 Приложение А. Структура проекта
 
-coursework/ \textbar-\/- main.py
-
-\textbar-\/- cleaner.py
-
-\textbar-\/- utils.py
-
-\textbar-\/- analytics.py
-
-\textbar-\/- requirements.txt
-
-\textbar-\/- data/
-
-\textbar{} \textbar-\/- input.txt
-
-\textbar-\/- results/
-
-\textbar{} \textbar-\/- frequencies.txt
+\begin{codeblock}
+coursework/
+├── main.py
+├── cleaner.py
+├── utils.py
+├── analytics.py
+├── requirements.txt
+├── data/
+│   └── input.txt
+└── results/
+    └── frequencies.txt
+\end{codeblock}
 
 Приложение Б. Зависимости проекта
 
-\begin{quote}
 Содержимое файла requirements.txt:
-\end{quote}
 
-pymorphy3\textgreater=2.0 nltk\textgreater=3.8
-beautifulsoup4\textgreater=4.12 pytest\textgreater=7.4
+\begin{codeblock}
+pymorphy3>=2.0
+nltk>=3.8
+beautifulsoup4>=4.12
+pytest>=7.4
+\end{codeblock}

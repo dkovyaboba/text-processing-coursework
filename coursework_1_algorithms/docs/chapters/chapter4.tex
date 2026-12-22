@@ -1,21 +1,18 @@
 \chapter{Оценка сложности, тестирование и анализ ограничений}
 
-\subsection{Асимптотическая оценка
+\section{Асимптотическая оценка
 операций}\label{ux430ux441ux438ux43cux43fux442ux43eux442ux438ux447ux435ux441ux43aux430ux44f-ux43eux446ux435ux43dux43aux430-ux43eux43fux435ux440ux430ux446ux438ux439}
 
 В таблице приведены теоретические оценки. Они характеризуют порядок
 роста затрат и не являются результатами замеров времени на конкретном
 компьютере.
 
-\begin{quote}
-Таблица 5: Оценка временной сложности операций
-\end{quote}
-
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2872}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2391}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4736}}@{}}
-\toprule\noalign{}
+\caption{Оценка временной сложности операций}\\
+\\toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Операция
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
@@ -39,7 +36,7 @@ HTML & \emph{O}(\emph{n}) & Регулярное выражение просма
 
 \emph{O}(\emph{n}) & Проверка символов и формирование новой строки \\
 Токенизация & \emph{O}(\emph{n}) & Разделение строки по пробельным
-символам \\
+символам [3] \\
 Фильтрация стоп-слов & В среднем
 
 \emph{O}(\emph{m}) & Проверка каждого токена в множестве \\
@@ -65,7 +62,7 @@ HTML & \emph{O}(\emph{n}) & Регулярное выражение просма
 занимать морфологический анализ и первоначальная загрузка языковых
 ресурсов.
 
-\subsection{Оценка потребления
+\section{Оценка потребления
 памяти}\label{ux43eux446ux435ux43dux43aux430-ux43fux43eux442ux440ux435ux431ux43bux435ux43dux438ux44f-ux43fux430ux43cux44fux442ux438}
 
 Исходная строка требует память, пропорциональную числу символов
@@ -81,7 +78,7 @@ HTML & \emph{O}(\emph{n}) & Регулярное выражение просма
 необходимо аккуратно обрабатывать границы блоков, чтобы не терять слова
 и N-граммы, пересекающие эти границы.
 
-\subsection{Тестирование
+\section{Тестирование
 программы}\label{ux442ux435ux441ux442ux438ux440ux43eux432ux430ux43dux438ux435-ux43fux440ux43eux433ux440ux430ux43cux43cux44b}
 
 Тестирование должно проверять отдельные функции и взаимодействие
@@ -121,48 +118,42 @@ HTML & \emph{O}(\emph{n}) & Регулярное выражение просма
 
 Следовательно, перед запуском тестов необходимо подготовить окружение.
 
-\subsection{Примеры контрольных
+\section{Примеры контрольных
 тестов}\label{ux43fux440ux438ux43cux435ux440ux44b-ux43aux43eux43dux442ux440ux43eux43bux44cux43dux44bux445-ux442ux435ux441ux442ux43eux432}
 
 Для функции извлечения N-грамм можно использовать небольшой входной
 список, результат для которого легко вычислить вручную.
 
-tokens = ["алгоритм", "обрабатывает", "текст"] assert
-extract\_ngrams(tokens, 2) == [
-
-\begin{quote}
-("алгоритм", "обрабатывает"),
-
-("обрабатывает", "текст")
-\end{quote}
-
+\begin{codeblock}
+tokens = ["алгоритм", "обрабатывает", "текст"]
+assert extract_ngrams(tokens, 2) == [
+    ("алгоритм", "обрабатывает"),
+    ("обрабатывает", "текст"),
 ]
-
-assert extract\_ngrams(["одно"], 2) == [] assert
-extract\_ngrams(tokens, 0) == []
+assert extract_ngrams(["одно"], 2) == []
+assert extract_ngrams(tokens, 0) == []
+\end{codeblock}
 
 Для функции частотного подсчёта проверяется, что повторяющиеся слова
 получают соответствующее количество:
 
-assert count\_frequencies(
-
-\begin{quote}
-["текст", "алгоритм", "текст"]
-\end{quote}
-
+\begin{codeblock}
+assert count_frequencies(
+    ["текст", "алгоритм", "текст"]
 ) == [("текст", 2), ("алгоритм", 1)]
+\end{codeblock}
 
 Для функции тональности следует проверить пустой вход:
 
-assert analyze\_sentiment([]) == \{
+\begin{codeblock}
+assert analyze_sentiment([]) == {
+    "positive": 0,
+    "negative": 0,
+    "score": 0.0,
+}
+\end{codeblock}
 
-\begin{quote}
-"positive": 0, "negative": 0, "score": 0.0
-\end{quote}
-
-\}
-
-\subsection{Экспериментальная часть и представление
+\section{Экспериментальная часть и представление
 результатов}\label{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux430ux44f-ux447ux430ux441ux442ux44c-ux438-ux43fux440ux435ux434ux441ux442ux430ux432ux43bux435ux43dux438ux435-ux440ux435ux437ux443ux43bux44cux442ux430ux442ux43eux432}
 
 \begin{quote}
@@ -170,14 +161,13 @@ assert analyze\_sentiment([]) == \{
 Ф.М.Достоевского объёмом более 125000 строк.
 
 Результаты видны ниже.
-
-Таблица 6: Таблица частотного анализа
 \end{quote}
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1076}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.5986}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2938}}@{}}
+\caption{Таблица частотного анализа}\\
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 №
@@ -217,15 +207,12 @@ assert analyze\_sentiment([]) == \{
 \end{minipage} & сказать & 544 \\
 \end{longtable}
 
-\begin{quote}
-Таблица 7: Таблица наиболее частотных биграмм
-\end{quote}
-
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.0968}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.6390}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2642}}@{}}
-\toprule\noalign{}
+\caption{Таблица наиболее частотных биграмм}\\
+\\toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 №
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
@@ -268,14 +255,11 @@ assert analyze\_sentiment([]) == \{
 \end{minipage} & \textquotesingle хе хе\textquotesingle{} & 87 \\
 \end{longtable}
 
-\begin{quote}
-Таблица 8: Таблица сводных показателей аналитики
-\end{quote}
-
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5001}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.4999}}@{}}
-\toprule\noalign{}
+\caption{Таблица сводных показателей аналитики}\\
+\\toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Показатель
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
@@ -300,7 +284,7 @@ assert analyze\_sentiment([]) == \{
 немного. Низкая читаемость текста обусловлена тем, что предложения могут
 быть очень длинными в таких произведениях.
 
-\subsection{Возможные направления дальнейшего
+\section{Возможные направления дальнейшего
 развития}\label{ux432ux43eux437ux43cux43eux436ux43dux44bux435-ux43dux430ux43fux440ux430ux432ux43bux435ux43dux438ux44f-ux434ux430ux43bux44cux43dux435ux439ux448ux435ux433ux43e-ux440ux430ux437ux432ux438ux442ux438ux44f}
 
 В качестве направлений развития можно выделить поддержку форматов DOCX и
@@ -312,7 +296,7 @@ JSON, добавление графиков распределения част�
 измерение времени выполнения отдельных этапов на корпусах разного
 размера.
 
-\subsection{Выводы по
+\section{Выводы по
 главе}\label{ux432ux44bux432ux43eux434ux44b-ux43fux43e-ux433ux43bux430ux432ux435}
 
 В практической части рассмотрена фактическая архитектура программы из

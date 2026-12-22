@@ -12,6 +12,9 @@
 \RequirePackage{setspace}
 \RequirePackage{titlesec}
 \RequirePackage{tocloft}
+\RequirePackage{enumitem}
+\RequirePackage{fvextra}
+\RequirePackage{needspace}
 
 \defaultfontfeatures{Ligatures=TeX}
 % Единый шрифт всего документа, включая кириллицу.
@@ -20,6 +23,18 @@
 \newfontfamily\titlefont[Script=Cyrillic]{Times New Roman}
 \setdefaultlanguage{russian}
 \onehalfspacing
+
+% Компактные списки: одинарный интервал и минимальные вертикальные отступы.
+\setlist{nosep, topsep=0.25\baselineskip, partopsep=0pt, parsep=0pt,
+  before=\setstretch{1}, after=\setstretch{1}}
+
+% Нумерованные листинги исходного кода.
+\DefineVerbatimEnvironment{codeblock}{Verbatim}{fontsize=\small, breaklines, frame=single, numbers=left, numbersep=6pt}
+
+% Нумерация разделов без фиктивного нулевого уровня.
+\renewcommand\thesection{\thechapter.\arabic{section}}
+\renewcommand\thesubsection{\thesection.\arabic{subsection}}
+\renewcommand\thesubsubsection{\thesubsection.\arabic{subsubsection}}
 
 % Заголовки глав
 \renewcommand{\chaptername}{Глава}

@@ -1,6 +1,6 @@
 \chapter{Анализ требований и проектирование программы}
 
-\subsection{Назначение
+\section{Назначение
 программы}\label{ux43dux430ux437ux43dux430ux447ux435ux43dux438ux435-ux43fux440ux43eux433ux440ux430ux43cux43cux44b}
 
 Разрабатываемая программа предназначена для чтения текстового файла,
@@ -47,25 +47,22 @@
 библиотек Python. Программа должна запускаться в окружении с
 установленными зависимостями и ресурсами NLTK.
 
-\subsection{Архитектура программного
+\section{Архитектура программного
 решения}\label{ux430ux440ux445ux438ux442ux435ux43aux442ux443ux440ux430-ux43fux440ux43eux433ux440ux430ux43cux43cux43dux43eux433ux43e-ux440ux435ux448ux435ux43dux438ux44f}
 
-Программа состоит из четырёх основных Python-модулей. Модуль main.py
+Программа состоит из четырёх основных Python-модулей. Подобная конвейерная организация обработки текста применяется и в специализированных NLP-инструментах [4, 5]. Модуль main.py
 является точкой входа и управляет последовательностью выполнения. Модуль
 cleaner.py выполняет очистку и лемматизацию. Модуль utils.py содержит
 функции чтения, подсчёта частот, сохранения и подсчёта предложений.
 Модуль analytics.py реализует N-граммы, анализ тональности,
 классификацию стиля и показатель читаемости.
 
-\begin{quote}
-Таблица 3: Назначение программных модулей
-\end{quote}
-
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2402}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3101}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4498}}@{}}
-\toprule\noalign{}
+\caption{Назначение программных модулей}\\
+\\toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 \begin{quote}
 Модуль
@@ -138,7 +135,7 @@ calculate\_readabili
 ty() \\
 \end{longtable}
 
-\subsection{Входные и выходные
+\section{Входные и выходные
 данные}\label{ux432ux445ux43eux434ux43dux44bux435-ux438-ux432ux44bux445ux43eux434ux43dux44bux435-ux434ux430ux43dux43dux44bux435}
 
 Входом является текстовый файл UTF-8. Выходной файл содержит частоты
@@ -147,15 +144,12 @@ ty() \\
 
 Это различие важно для корректного описания интерфейса программы.
 
-\begin{quote}
-Таблица 4: Входные и выходные данные программы
-\end{quote}
-
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2402}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3799}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3800}}@{}}
-\toprule\noalign{}
+\caption{Входные и выходные данные программы}\\
+\\toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 \begin{quote}
 Тип
@@ -230,7 +224,7 @@ ty() \\
 \end{minipage} \\
 \end{longtable}
 
-\subsection{Последовательность работы
+\section{Последовательность работы
 программы}\label{ux43fux43eux441ux43bux435ux434ux43eux432ux430ux442ux435ux43bux44cux43dux43eux441ux442ux44c-ux440ux430ux431ux43eux442ux44b-ux43fux440ux43eux433ux440ux430ux43cux43cux44b}
 
 После запуска модуль main.py разбирает аргументы командной строки.
@@ -244,7 +238,7 @@ clean\_text() и выполняется подсчёт частот.
 стиля, количество предложений исходного текста и экспериментальный
 показатель читаемости. Итоговые показатели печатаются в консоль.
 
-\subsection{Параметры командной
+\section{Параметры командной
 строки}\label{ux43fux430ux440ux430ux43cux435ux442ux440ux44b-ux43aux43eux43cux430ux43dux434ux43dux43eux439-ux441ux442ux440ux43eux43aux438}
 
 \begin{quote}
