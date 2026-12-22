@@ -32,6 +32,7 @@ def parse_shard(item, lexicons):
               for match in TOKEN_RE.finditer(text)]
     owned = int(metadata["owned_tokens"])
     start = int(metadata["global_start"])
+    global_char_start = int(metadata["global_char_start"])
     if owned > len(tokens):
         raise ValueError("Shard metadata exceeds the number of tokens")
 
@@ -72,9 +73,9 @@ def parse_shard(item, lexicons):
                 if found < 0 or found >= owned_char_end:
                     break
                 count += 1
+                absolute_char = global_char_start + found
+                output.append(("P|{}|{}|{:020d}".format(style, marker, absolute_char), (1, -1)))
                 position = found + len(marker)
-            if count:
-                output.append(("S|" + style + "|" + marker, (count, -1)))
 
     output.append(("META|token_count", (owned, -1)))
     return output
@@ -134,16 +135,29 @@ def main():
         words = top_for("W|")
         bigrams = top_for("N2|")
         trigrams = top_for("N3|")
-        style_records = reduced.filter(lambda item: item[0].startswith("S|")).collect()
+        style_records = reduced.filter(lambda item: item[0].startswith("S|") or item[0].startswith("P|")).collect()
         reduced.unpersist()
     finally:
         sc.stop()
     elapsed = time.perf_counter() - started
 
     style_counts = {style: {} for style in lexicons["styles"]}
+    phrase_positions = {}
     for key, pair in style_records:
-        unused, style, marker = key.split("|", 2)
-        style_counts[style][marker] = pair[0]
+        if key.startswith("S|"):
+            unused, style, marker = key.split("|", 2)
+            style_counts[style][marker] = pair[0]
+        else:
+            unused, style, marker, offset_text = key.split("|", 3)
+            phrase_positions.setdefault((style, marker), []).append(int(offset_text))
+    for (style, marker), positions in phrase_positions.items():
+        last_end = 0
+        count = 0
+        for offset in sorted(positions):
+            if offset >= last_end:
+                count += 1
+                last_end = offset + len(marker)
+        style_counts[style][marker] = count
 
     scores, evidence = {}, {}
     for style, matches in style_counts.items():
