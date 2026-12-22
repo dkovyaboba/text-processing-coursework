@@ -79,6 +79,24 @@ docker compose exec benchmark python python/analyze.py data/agriculture_1mb.txt 
 docker compose exec benchmark python python/wordcount.py data/agriculture_1mb.txt
 ```
 
+## Полный анализ Hadoop MapReduce
+
+В Hadoop Streaming добавлен полный анализ, совместимый с правилами `common/text_analysis.py`:
+
+- `hadoop/analyze_mapper.py` — токенизация, частоты, биграммы/триграммы и подсчёт словарных маркеров;
+- `hadoop/analyze_reducer.py` — объединение счётчиков, top-30 и формирование JSON;
+- `hadoop/run_analysis.sh` — загрузка файла в HDFS, запуск задания и сохранение результата.
+
+Запуск из PowerShell в каталоге `coursework_2_bigdata`:
+
+```powershell
+docker compose exec namenode bash /workspace/hadoop/run_analysis.sh /workspace/data/agriculture_1mb.txt /workspace/results/hadoop_agriculture_1mb.json
+```
+
+Для другого размера замени имя входного и выходного файла. Скрипт выводит полный JSON и сохраняет его в `results/`. В `benchmark` отдельно указаны время задания Hadoop, время загрузки в HDFS и end-to-end время.
+
+**Ограничение текущей версии:** для точного совпадения n-грамм и фразовых маркеров на границах строк входной файл принудительно обрабатывается одним map split и одним reducer. Это корректная начальная реализация Hadoop Streaming, но пока не демонстрирует параллелизм нескольких mapper. Локальный Docker-стенд в любом случае является одноузловым учебным экспериментом. Следующим этапом можно добавить обработку нескольких split с явной коррекцией граничных n-грамм и фраз.
+
 ## Словарная оценка стиля
 
 Файл common/style_lexicons.json содержит начальные английские маркеры четырёх категорий: scientific, official_business, journalistic и conversational. Для каждой категории вычисляется число совпадений на 1 000 токенов. Если лучший балл не достигает порога или недостаточно отличается от второго, результат — undetermined.
@@ -103,7 +121,9 @@ docker compose exec benchmark python python/wordcount.py data/agriculture_1mb.tx
 - [x] Начальные словари стилевых маркеров.
 - [x] Эталонная последовательная Python-реализация полного анализа.
 - [x] Документирование методики и ограничений.
-- [ ] Перенести полный анализ на Hadoop MapReduce и Spark с идентичными правилами.
+- [x] Добавить начальную полную реализацию Hadoop MapReduce с общими правилами (один map split для точного учёта границ).
+- [ ] Проверить совпадение полного результата Hadoop с Python и расширить Hadoop до нескольких map split.
+- [ ] Перенести полный анализ на Spark с идентичными правилами.
 - [ ] Добавить автоматические серии замеров, CSV и сверку результатов.
 - [ ] Проверить Compose и весь конвейер на Windows/Docker Desktop.
 - [ ] Провести эксперименты и построить графики.
