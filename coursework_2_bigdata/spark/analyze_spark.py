@@ -87,8 +87,8 @@ def main():
     parser.add_argument("--lexicons", default="/workspace/common/style_lexicons.json")
     parser.add_argument("--output", required=True)
     parser.add_argument("--top-k", type=int, default=30)
-    parser.add_argument("--shard-tokens", type=int, default=500000)
-    parser.add_argument("--min-partitions", type=int, default=4)
+    parser.add_argument("--shard-tokens", type=int, default=50000)
+    parser.add_argument("--min-partitions", type=int, default=64)
     parser.add_argument("--master", default="spark://spark-master:7077")
     args = parser.parse_args()
     if args.top_k < 1:
@@ -119,7 +119,7 @@ def main():
         reduced = (sc.wholeTextFiles(shard_uri, minPartitions=args.min_partitions)
                    .flatMap(lambda item: parse_shard(item, lexicons))
                    .reduceByKey(merge_pair)
-                   .persist(StorageLevel.MEMORY_AND_DISK))
+                   .persist(StorageLevel.DISK_ONLY))
 
         token_count = (reduced.filter(lambda item: item[0] == "META|token_count")
                        .values().map(lambda pair: pair[0]).sum())
