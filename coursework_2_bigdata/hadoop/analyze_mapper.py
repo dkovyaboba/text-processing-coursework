@@ -17,6 +17,7 @@ def main():
               for match in TOKEN_RE.finditer(text)]
     owned = int(metadata["owned_tokens"])
     global_start = int(metadata["global_start"])
+    global_char_start = int(metadata["global_char_start"])
     if owned > len(tokens):
         raise ValueError("Shard metadata exceeds the number of tokens")
 
@@ -72,9 +73,9 @@ def main():
             if found < 0 or found >= owned_char_end:
                 break
             count += 1
+            absolute_char = global_char_start + found
+            add("P|{}|{}|{:020d}".format(style, marker, absolute_char), 1, -1)
             position = found + len(marker)
-        if count:
-            add("S|" + style + "|" + marker, count, -1)
 
     add("META|token_count", owned, -1)
     for key in sorted(records):
