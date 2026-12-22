@@ -40,13 +40,13 @@ docker compose up -d
 Сгенерировать входные файлы размером 1, 10 и 100 MiB:
 
 ```bash
-python data/generate.py
+docker compose exec benchmark python data/generate.py
 ```
 
 Или задать размеры явно:
 
 ```bash
-python data/generate.py --megabytes 1 5 20 100
+docker compose exec benchmark python data/generate.py --megabytes 1 5 20 100
 ```
 
 ## Запуск Word Count
