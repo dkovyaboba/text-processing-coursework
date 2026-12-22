@@ -45,11 +45,12 @@ services:
     command:
       - /opt/spark/bin/spark-class
       - org.apache.spark.deploy.worker.Worker
+      - --cores
+      - "2"
+      - --memory
+      - 2g
       - spark://spark-master:7077
     depends_on: [spark-master]
-    environment:
-      SPARK_WORKER_CORES: "2"
-      SPARK_WORKER_MEMORY: 2g
     volumes:
       - ./:/workspace:ro
     networks: [bigdata]
