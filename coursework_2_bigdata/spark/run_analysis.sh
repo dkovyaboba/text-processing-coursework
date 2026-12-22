@@ -4,8 +4,8 @@ set -euo pipefail
 INPUT="${1:?Usage: run_analysis.sh <input-file> [output-json]}"
 OUTPUT="${2:-/workspace/results/spark_$(basename "${INPUT%.*}").json}"
 TOP_K="${TOP_K:-30}"
-SHARD_TOKENS="${SHARD_TOKENS:-500000}"
-MIN_PARTITIONS="${MIN_PARTITIONS:-4}"
+SHARD_TOKENS="${SHARD_TOKENS:-50000}"
+MIN_PARTITIONS="${MIN_PARTITIONS:-64}"
 SPARK_SUBMIT="${SPARK_SUBMIT:-/opt/spark/bin/spark-submit}"
 
 if [[ ! -f "${INPUT}" ]]; then
