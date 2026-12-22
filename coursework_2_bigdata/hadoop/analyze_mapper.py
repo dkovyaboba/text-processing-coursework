@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Hadoop Streaming mapper for the shared text-analysis specification."""
-from __future__ import annotations
 import json, os, re, sys
 from collections import deque
 from pathlib import Path
@@ -65,9 +64,9 @@ def main():
                         next_start[state] = start + size
 
         for (kind, value), (count, first_idx) in records.items():
-            print(f"{kind}|{value}\t{count}\t{first_idx}")
+            print("{}|{}\t{}\t{}".format(kind, value, count, first_idx))
 
-    print(f"META|token_count\t{token_index}\t-1")
+    print("META|token_count\t{}\t-1".format(token_index))
 
 if __name__ == "__main__":
     main()
