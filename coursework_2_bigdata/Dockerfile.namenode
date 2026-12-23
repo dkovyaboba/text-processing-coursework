@@ -1,0 +1,17 @@
+FROM bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+
+USER root
+
+# Debian Stretch is archived; use its archive repositories to install its
+# native Python 3 runtime for Hadoop Streaming mapper/reducer processes.
+RUN printf '%s\n' \
+    'deb http://archive.debian.org/debian stretch main' \
+    'deb http://archive.debian.org/debian-security stretch/updates main' \
+    > /etc/apt/sources.list \
+    && printf 'Acquire::Check-Valid-Until "false";\n' \
+       > /etc/apt/apt.conf.d/99no-check-valid-until \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends python3 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN python3 --version

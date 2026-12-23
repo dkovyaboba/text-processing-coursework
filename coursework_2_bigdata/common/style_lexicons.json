@@ -1,0 +1,24 @@
+{
+  "language": "en",
+  "version": "0.1",
+  "description": "Small transparent baseline lexicons for the English-language pilot corpus. Not a validated universal style classifier.",
+  "decision": {"minimum_matches_per_1000_tokens": 0.5, "minimum_lead_per_1000_tokens": 0.25},
+  "styles": {
+    "scientific": {
+      "terms": ["methodology","hypothesis","method","methods","analysis","analyses","results","conclusion","significant","statistically","experiment","experimental","study","studies","therefore","whereas","respectively","coefficient","correlation","regression","sample","sampling","dataset","measurement","measurements"],
+      "phrases": ["the results indicate","the results suggest","in this study","this study aims","data were collected","statistically significant","the present study","the findings show"]
+    },
+    "official_business": {
+      "terms": ["hereby","thereof","herein","pursuant","shall","must","compliance","regulation","regulations","provision","provisions","applicant","application","authorized","authority","obligation","requirements","certification","agreement","contract"],
+      "phrases": ["in accordance with","subject to","for the purpose of","terms and conditions","shall be responsible","as set forth"]
+    },
+    "journalistic": {
+      "terms": ["reportedly","experts","according","announced","amid","crisis","surge","record","latest","today","yesterday","officials","farmers","warned","revealed","interview"],
+      "phrases": ["according to","experts say","experts warn","in a statement","for the first time","the report said","officials said"]
+    },
+    "conversational": {
+      "terms": ["you","your","we","our","i","me","us","let's","don't","can't","won't","isn't","aren't","what","how","why","okay","well"],
+      "phrases": ["you can","you should","we can","let us","in other words","for example","what do you"]
+    }
+  }
+}
